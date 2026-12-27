@@ -29,6 +29,7 @@ MAX_JOBS = 100
 LOG = logging.getLogger(__name__)
 
 class Cancelled(Exception): pass
+class JobDeadline(Exception): pass
 
 @dataclass
 class Job:
@@ -52,9 +53,14 @@ class Job:
 class CheckedPlanner:
     def __init__(self, planner, check):
         self.planner, self.check, self.config = planner, check, planner.config
-    def complete(self, messages):
+    @property
+    def last_metrics(self):
+        return getattr(self.planner, 'last_metrics', {})
+    def complete(self, messages, **kwargs):
         self.check()
-        result = self.planner.complete(messages)
+        if isinstance(self.planner, OpenAIPlanner):
+            kwargs['check'] = self.check
+        result = self.planner.complete(messages, **kwargs)
         self.check()
         return result
 
@@ -106,7 +112,7 @@ class Queue:
             def check():
                 with self.cv:
                     if self.stopping or job.status == 'cancelled': raise Cancelled()
-                    if time.monotonic() >= deadline: raise TimeoutError()
+                    if time.monotonic() >= deadline: raise JobDeadline()
             def stage(phase):
                 with self.cv:
                     check()
@@ -134,7 +140,7 @@ class Queue:
                     else: self.terminal(job, 'completed', result=result, data=data)
             except Exception as e:
                 # Never emit prompt, provider response, URL, credentials or raw exception in public state/log.
-                code = ('timeout' if isinstance(e, TimeoutError) else 'llm_failed' if isinstance(e, PlannerError)
+                code = ('timeout' if isinstance(e, (TimeoutError,JobDeadline)) else 'llm_failed' if isinstance(e, PlannerError)
                         else 'invalid_design_or_output' if isinstance(e, DesignError) else 'generation_failed')
                 with self.cv:
                     if job.status not in TERMINAL:

@@ -146,6 +146,24 @@ gaussianart generate --design output/stars.glb.design.json --output output/stars
 
 Use new filenames or explicitly pass `--force` to overwrite. Review prompts and sidecars before sharing them.
 
+## Reliable planning and streaming (v0.1.1)
+
+For local models that struggle with large JSON responses, try staged planning with SSE:
+
+```bash
+export GS_ART_LLM_PLANNING_MODE=staged
+export GS_ART_LLM_STREAM=1
+export GS_ART_LLM_TRACE=1
+# If JSON mode is unsupported:
+export GS_ART_LLM_RESPONSE_MODE=prompt
+```
+
+- `direct` (default): generate and validate the entire design.
+- `staged`: generate a compact outline, then validate each layer independently; retry only failed layers. Python assigns IDs and budgets.
+- `auto`: try direct first, then fall back to staged on exhausted design validation or output truncation.
+
+SSE is opt-in; progress and timing diagnostics do not expose reasoning text. Staged planning supports new designs with up to eight layers; revision remains direct. More requests can increase latency. Actual success-rate improvements depend on the model and are not yet established. See [staged planning](docs/STAGED-PLANNING.md) and [streaming](docs/STREAMING.md).
+
 ## Typography and magical circles
 
 ```bash
@@ -272,7 +290,7 @@ make test PYTHON=python
 make benchmark PYTHON=python
 ```
 
-The v0.1.0 release preparation recorded 105 passing tests and one skipped native SPZ test. Real LLM-generated artwork, including Japanese lettering, has been produced during development. Native SPZ encoding, Docker runtime and full catalogue integration remain acceptance tests; see [verification](docs/VERIFICATION.md).
+See the verification record for release test results. Real LLM-generated artwork, including Japanese lettering, has been produced during development. Native SPZ encoding, Docker runtime and full catalogue integration remain acceptance tests; see [verification](docs/VERIFICATION.md).
 
 GaussianArt targets procedural abstract art and spatial lettering, not photorealistic reconstruction. Motion uses node-level TRS rather than per-Gaussian deformation or physics. Glow is an alpha-blended halo, not true emission or bloom. Text uses basic glyph placement rather than full professional typesetting.
 

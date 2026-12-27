@@ -146,6 +146,24 @@ gaussianart generate --design output/stars.glb.design.json --output output/stars
 
 既存ファイルを上書きする場合は明示的に`--force`を指定します．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
 
+## 段階生成とストリーミング（v0.1.1）
+
+長いJSONの生成が苦手なローカルLLMでは，段階生成とSSE通信を試してください．
+
+```bash
+export GS_ART_LLM_PLANNING_MODE=staged
+export GS_ART_LLM_STREAM=1
+export GS_ART_LLM_TRACE=1
+# JSON modeに非対応の場合
+export GS_ART_LLM_RESPONSE_MODE=prompt
+```
+
+- `direct`（既定）：作品全体の設計を一括生成・検証します．
+- `staged`：全体構想を作成し，各レイヤを個別に生成・検証します．失敗したレイヤだけを再生成し，IDとGaussian予算はPython側で管理します．
+- `auto`：一括生成を先に試し，設計検証の再試行上限到達や出力打ち切りの場合に段階生成へ切り替えます．
+
+SSEは明示的に有効化します．進捗と計測情報を記録し，推論テキストは出力しません．段階生成は最大8レイヤの新規作品に対応し，既存作品の修正は従来方式です．通信回数が増えて時間がかかる場合もあります．実LLMでの成功率改善は未測定です．詳細は[段階生成](docs/STAGED-PLANNING.md)と[ストリーミング](docs/STREAMING.md)を参照してください．
+
 ## 立体文字・魔法陣・ロゴ
 
 ```bash
@@ -272,7 +290,7 @@ make test PYTHON=python
 make benchmark PYTHON=python
 ```
 
-v0.1.0の公開準備では105件の試験が成功し，ネイティブSPZ試験1件がスキップされました．開発中には実LLMによる日本語文字入り作品も生成されています．SPZ実エンコード，Docker実動作，Serverとの統合試験は今後の確認項目です．詳細は[検証記録](docs/VERIFICATION.md)を参照してください．
+各リリースの試験結果は検証記録を参照してください．開発中には実LLMによる日本語文字入り作品も生成されています．SPZ実エンコード，Docker実動作，Serverとの統合試験は今後の確認項目です．詳細は[検証記録](docs/VERIFICATION.md)を参照してください．
 
 GaussianArtは抽象芸術や空間文字などの手続き的生成を対象とし，写実的な3D復元を目的とするものではありません．動きはノード単位のTRSであり，Gaussian単位の変形や物理シミュレーションではありません．発光表現は半透明の光輪であり，実際の光源やブルームではありません．文字は簡易配置であり，高度な組版には未対応です．
 

@@ -84,6 +84,8 @@ def validate_design(design):
         if 'animation' in layer or 'keyframes' in layer:
             if duration == 0: raise DesignError('motion requires positive duration')
         motions=layer.get('animation',[])
+        if any('type' not in item for item in [layer['geometry'], *motions, *([layer['repeat']] if 'repeat' in layer else [])]):
+            raise DesignError('geometry, repeat and animation require type discriminator')
         if len({m['type'] for m in motions}) != len(motions): raise DesignError('duplicate motion type')
         g=layer['geometry']; kind=g['type']; style=layer['style']
         if any(not re.fullmatch(r'#[0-9a-fA-F]{6}', style[k]) for k in ('color','color_end') if k in style): raise DesignError('invalid color')

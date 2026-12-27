@@ -46,3 +46,24 @@ write_glb(result.scene, 'stars.glb')
 `PlanResult` includes validated design, compiled scene, attempts, LLM seconds and validation/compile seconds. For revision pass `previous=load_design(...)`. The planner and CLI are independent of HTTP job management; the optional Generator API adapter calls this same planner. LLM response mode support, quality and latency must be evaluated with the actual configured model; mocked responses are not real LLM generation.
 
 The planner advertises available font aliases and `text` geometry. See [text geometry](TEXT.md). The schema remains v1 and all existing shapes are unchanged. User-generated Japanese text GLBs have been reported; exhaustive literal-text fidelity is not verified.
+
+## Staged planning (v0.1.1)
+
+For models that struggle to emit a long valid design, choose the new planning mode:
+
+```sh
+export GS_ART_LLM_PLANNING_MODE=staged
+export GS_ART_LLM_TRACE=1   # optional stage/attempt/status on stderr
+```
+
+- `direct` (default): existing whole-design generation and repair.
+- `staged`: first obtain a compact outline, then generate one layer at a time with a schema restricted to its selected geometry and motion. Each layer is compiled and accepted before continuing; only a rejected fragment is retried. Python assigns layer IDs, a common duration from the outline, the RNG seed and a weighted share of the Gaussian budget. Unused budget carries forward. No silent clipping, geometry substitution or incomplete output is allowed.
+- `auto`: try direct with its configured repair budget first, then fall back to staged on exhausted content validation or a provider-reported output truncation. HTTP/transport errors, refusals and invalid response envelopes do not trigger fallback.
+
+Staged mode supports 1–8 layers and procedural animation only (no explicit keyframes in fragments); its final design uses the unchanged v1 format. Each call receives the original request and compact shared outline, not the detailed accepted layers. `GS_ART_LLM_ATTEMPTS` is a per-stage limit (1–4); at most 9 × attempts calls for staged, or 10 × attempts for auto, so consider latency and the service deadline. `revise` continues to use direct whole-design revision, irrespective of the configured planning mode. Offline generation is unchanged. The same environment configuration applies to CLI and HTTP service; no wire-protocol change.
+
+The CLI report includes `planning_mode` (actual successful mode), total `attempts` across stages (including a failed direct phase in auto), and `diagnostics` entries containing stage, attempt, result category and timing. Failure categories are coarse, not raw responses. Enable `GS_ART_LLM_TRACE=1` to see the safe progress even if generation fails and no output is published. No claim of higher success rate or lower latency on real LLMs until measured.
+
+## SSE streaming (v0.1.1)
+
+Set `GS_ART_LLM_STREAM=1` (default `0`). `GS_ART_LLM_STREAM_USAGE=1` optionally requests usage metadata via `stream_options.include_usage`. Both direct and staged planning support SSE; final JSON validation remains unchanged. See [streaming](STREAMING.md) for counters, cancellation and compatibility.

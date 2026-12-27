@@ -88,3 +88,10 @@ For visual acceptance, in the Viewer checkout use `./run.sh /absolute/path/to/ou
 - Python 3.13, Linux x86_64: 105 passed, 1 skipped (native SPZ binding absent). Wheel `gaussianart-0.1.0-py3-none-any.whl` built successfully. CLI reports 0.1.0.
 - All seven examples were compiled and compared using the dev4 and release GLB exporters; parsed JSON excluding `asset.generator` and binary chunks are identical. Core geometry, text, animation, planner and service source files are unchanged. Schema title and generator metadata are updated; schema constraints are unchanged.
 - The user supplied two generated Japanese-lettering GLBs from dev4. No additional real provider requests or rendered-pixel verification performed here. Native SPZ, Docker runtime and end-to-end catalogue integration remain pending. No remote publication performed here.
+
+## v0.1.1 — release preparation
+
+- Python 3.13.5, Linux x86_64: 139 passed, 1 skipped (native SPZ binding unavailable). Wheel built successfully; CLI reports 0.1.1.
+- Staged and SSE planner tests use simulated LLM responses, including loopback HTTP. Real provider interoperability, success-rate and latency improvements are not established by these tests.
+- All seven offline example GLBs compared with v0.1.0: JSON excluding asset.generator and binary chunks are identical.
+- Native SPZ, Docker runtime, real LLM SSE and end-to-end catalogue integration remain local acceptance tests. No remote publication performed here.

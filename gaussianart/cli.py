@@ -46,7 +46,8 @@ def _llm_generate(args):
     config=LLMConfig.from_env(); planner=OpenAIPlanner(config)
     result=plan_design(prompt,planner,quality=args.quality,output_format=ext[1:],previous=previous,motion=args.motion)
     report=_stats(result.scene,args.quality)
-    report.update(model=config.model,response_mode=config.response_mode,reasoning_effort=config.reasoning_effort,attempts=result.attempts,
+    report.update(model=config.model,response_mode=config.response_mode,reasoning_effort=config.reasoning_effort,attempts=result.attempts,planning_mode=result.planning_mode,
+                  stream=config.stream,diagnostics=list(result.diagnostics),
                   llm_seconds=round(result.llm_seconds,6),validation_seconds=round(result.validation_seconds,6),
                   operation=args.command,output=str(output),design=str(design_path),prompt=prompt)
     output.parent.mkdir(parents=True,exist_ok=True)
