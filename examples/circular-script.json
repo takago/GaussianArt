@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "title": "Celestial Script",
+  "seed": 42,
+  "duration": 12,
+  "layers": [
+    {
+      "id": "script",
+      "geometry": {
+        "type": "text",
+        "text": "星光月影・天地創造",
+        "font": "serif_jp",
+        "size": 0.29,
+        "count": 5000,
+        "layout": "circular",
+        "plane": "xz",
+        "radius": 1.2,
+        "sampling": "fill",
+        "tracking": 0.12
+      },
+      "style": {
+        "color": "#ffd36b",
+        "glow": 0.35
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.45
+      },
+      "style": {
+        "color": "#6ad7ff",
+        "glow": 0.35
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.85
+      },
+      "style": {
+        "color": "#6ad7ff",
+        "glow": 0.35
+      }
+    },
+    {
+      "id": "center",
+      "geometry": {
+        "type": "text",
+        "text": "星",
+        "font": "sans_jp",
+        "size": 0.65,
+        "count": 1800,
+        "plane": "xz",
+        "depth": 0.025
+      },
+      "style": {
+        "color": "#b0eaff",
+        "glow": 0.4
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.12,
+          "cycles": 2
+        }
+      ]
+    }
+  ]
+}

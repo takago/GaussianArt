@@ -1,0 +1,111 @@
+"""Generate local Gaussian art from JSON or an OpenAI-compatible LLM."""
+import argparse
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+from time import perf_counter
+from . import __version__, QUALITY, compile_design, load_design, write_glb, write_spz, DesignError
+from .planner import LLMConfig, OpenAIPlanner, plan_design, MAX_PROMPT
+
+
+def _prompt(args):
+    if args.prompt_file is None: return args.prompt
+    with args.prompt_file.open('rb') as f: raw=f.read(MAX_PROMPT+1)
+    if len(raw)>MAX_PROMPT: raise DesignError('prompt exceeds 16 KiB')
+    return raw.decode('utf-8')
+
+
+def _export(scene,path):
+    if path.suffix.lower()=='.glb': write_glb(scene,path)
+    elif path.suffix.lower()=='.spz': write_spz(scene,path)
+    else: raise DesignError('output must be .spz or .glb')
+
+
+def _check_outputs(paths,inputs,force):
+    resolved=[p.resolve() for p in paths]
+    if len(set(resolved))!=len(resolved) or set(resolved)&{p.resolve() for p in inputs if p is not None}:
+        raise DesignError('output must not replace input or another output')
+    for p in paths:
+        if p.is_symlink() or (p.exists() and (not force or not p.is_file())):
+            raise DesignError('output already exists or is not a regular file; use --force only for regular files')
+
+
+def _stats(scene,quality):
+    return {'title':scene.title,'gaussian_count':scene.count,'nodes':len(scene.nodes),'duration':scene.duration,'animated':scene.animated,'quality':quality}
+
+
+def _llm_generate(args):
+    output=args.output; ext=output.suffix.lower()
+    if ext not in ('.glb','.spz'): raise DesignError('output must be .spz or .glb')
+    design_path=output.with_suffix(output.suffix+'.design.json'); report_path=output.with_suffix(output.suffix+'.report.json')
+    destinations=[output,design_path,report_path]
+    _check_outputs(destinations,[args.design,args.prompt_file],args.force)
+    prompt=_prompt(args); previous=load_design(args.design) if args.command=='revise' else None
+    config=LLMConfig.from_env(); planner=OpenAIPlanner(config)
+    result=plan_design(prompt,planner,quality=args.quality,output_format=ext[1:],previous=previous,motion=args.motion)
+    report=_stats(result.scene,args.quality)
+    report.update(model=config.model,response_mode=config.response_mode,reasoning_effort=config.reasoning_effort,attempts=result.attempts,
+                  llm_seconds=round(result.llm_seconds,6),validation_seconds=round(result.validation_seconds,6),
+                  operation=args.command,output=str(output),design=str(design_path),prompt=prompt)
+    output.parent.mkdir(parents=True,exist_ok=True)
+    # Stage all files before publishing. Per-file publication is atomic, not a multi-file transaction.
+    with tempfile.TemporaryDirectory(prefix='.gaussianart-',dir=output.parent) as directory:
+        temp=Path(directory); staged=[temp/p.name for p in destinations]
+        start=perf_counter(); _export(result.scene,staged[0]); report.update(bytes=staged[0].stat().st_size,export_seconds=round(perf_counter()-start,6))
+        staged[1].write_text(json.dumps(result.design,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+        staged[2].write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+        _check_outputs(destinations,[args.design,args.prompt_file],args.force)
+        published=[]
+        try:
+            for src,dst in zip(staged,destinations):
+                if args.force: os.replace(src,dst)
+                else: os.link(src,dst)  # Atomic no-clobber on the same filesystem.
+                published.append(dst)
+        except OSError:
+            # Without force, roll back only links to our own staged files.
+            if not args.force:
+                for src,dst in zip(staged,published):
+                    if dst.exists() and os.path.samestat(src.stat(),dst.stat()): dst.unlink()
+            raise
+    return report
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--version',action='version',version=__version__)
+    sub=p.add_subparsers(dest='command',required=True)
+    for name in ('validate','generate','revise'):
+        s=sub.add_parser(name); s.add_argument('--quality',choices=QUALITY,default='standard')
+        if name=='validate': s.add_argument('--design',type=Path,required=True); continue
+        s.add_argument('--output',type=Path,required=True); s.add_argument('--force',action='store_true')
+        s.add_argument('--motion',choices=('auto','static','animated'),default='auto',help='LLM output motion constraint')
+        group=s.add_mutually_exclusive_group(required=True)
+        if name=='generate': group.add_argument('--design',type=Path)
+        else: s.add_argument('--design',type=Path,required=True)
+        group.add_argument('--prompt'); group.add_argument('--prompt-file',type=Path)
+    sub.add_parser('schema')
+    sub.add_parser('fonts',help='check installed font aliases')
+    args=p.parse_args(argv)
+    if args.command=='fonts':
+        from .text import font_status
+        print(json.dumps(font_status(),indent=2)); return 0
+    if args.command=='schema':
+        from .schema import SCHEMA
+        print(json.dumps(SCHEMA,ensure_ascii=False,indent=2)); return 0
+    try:
+        if args.command!='validate' and (args.prompt is not None or args.prompt_file is not None):
+            report=_llm_generate(args)
+        else:
+            if args.command=='generate' and args.motion!='auto': raise DesignError('--motion is for LLM generation; edit the input design instead')
+            start=perf_counter(); scene=compile_design(load_design(args.design),args.quality); seconds=perf_counter()-start
+            report=_stats(scene,args.quality); report['compile_seconds']=round(seconds,6)
+            if args.command=='generate':
+                _check_outputs([args.output],[args.design],args.force)
+                start=perf_counter(); _export(scene,args.output)
+                report.update(output=str(args.output),bytes=args.output.stat().st_size,export_seconds=round(perf_counter()-start,6))
+        print(json.dumps(report,ensure_ascii=False,indent=2)); return 0
+    except (ValueError,OSError,RuntimeError,AttributeError) as e:
+        print('GaussianArt: '+str(e)[:300],file=sys.stderr); return 2
+
+if __name__=='__main__': raise SystemExit(main())

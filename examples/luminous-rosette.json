@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "title": "Luminous Rosette",
+  "seed": 42,
+  "duration": 12,
+  "layers": [
+    {
+      "id": "rim",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1
+      },
+      "style": {
+        "color": "#65DFFF",
+        "width": 0.016,
+        "glow": 0.65
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.82
+      },
+      "style": {
+        "color": "#9288FF",
+        "width": 0.012,
+        "glow": 0.5
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "petals",
+      "geometry": {
+        "type": "bezier",
+        "points": [
+          [
+            0,
+            0,
+            0.2
+          ],
+          [
+            0.35,
+            0,
+            0.4
+          ],
+          [
+            0.26,
+            0,
+            0.82
+          ],
+          [
+            0,
+            0,
+            0.76
+          ],
+          [
+            -0.26,
+            0,
+            0.82
+          ],
+          [
+            -0.35,
+            0,
+            0.4
+          ],
+          [
+            0,
+            0,
+            0.2
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#CFAAFF",
+        "width": 0.012,
+        "glow": 0.65,
+        "color_end": "#51DAFF"
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 8
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        },
+        {
+          "type": "bob",
+          "amplitude": 0.06,
+          "cycles": 2
+        }
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0.15,
+          0
+        ]
+      }
+    },
+    {
+      "id": "glyph",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0,
+            0,
+            0.87
+          ],
+          [
+            0.045,
+            0,
+            0.93
+          ],
+          [
+            0,
+            0,
+            0.99
+          ],
+          [
+            -0.045,
+            0,
+            0.93
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#FFCD63",
+        "width": 0.01,
+        "glow": 0.5
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 16
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "orb",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.16,
+        "count": 700
+      },
+      "style": {
+        "color": "#FFE19A",
+        "size": 0.009,
+        "glow": 0.8
+      },
+      "transform": {
+        "translation": [
+          0,
+          0.35,
+          0
+        ]
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.15,
+          "cycles": 3
+        }
+      ]
+    }
+  ]
+}

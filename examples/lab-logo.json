@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "title": "鷹合研究室",
+  "seed": 42,
+  "duration": 10,
+  "layers": [
+    {
+      "id": "logo",
+      "geometry": {
+        "type": "text",
+        "text": "鷹合研究室",
+        "font": "serif_jp",
+        "size": 0.65,
+        "count": 6600,
+        "depth": 0.1
+      },
+      "style": {
+        "color": "#ffd46c",
+        "glow": 0.3
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "subtitle",
+      "geometry": {
+        "type": "text",
+        "text": "TAKAGO LAB",
+        "font": "sans",
+        "size": 0.21,
+        "count": 1800
+      },
+      "style": {
+        "color": "#a0dcff",
+        "glow": 0.25
+      },
+      "transform": {
+        "translation": [
+          0,
+          -0.55,
+          0
+        ]
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.07,
+          "cycles": 2
+        }
+      ]
+    }
+  ]
+}

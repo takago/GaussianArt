@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "title": "光 — Luminous Kanji",
+  "seed": 42,
+  "duration": 8,
+  "layers": [
+    {
+      "id": "kanji",
+      "geometry": {
+        "type": "text",
+        "text": "光",
+        "font": "sans_jp",
+        "size": 1.5,
+        "count": 3500,
+        "depth": 0.06
+      },
+      "style": {
+        "color": "#75dcff",
+        "glow": 0.55
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "turns": 1
+        }
+      ]
+    }
+  ]
+}

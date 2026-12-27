@@ -1,0 +1,2 @@
+# Same pin as GaussianSplat-Server v0.2.0-preview1.
+spz @ git+https://github.com/nianticlabs/spz.git@467602e5fb483717f1b83a7cc3b63a11d1f1b6ab

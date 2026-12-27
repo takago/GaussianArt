@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "title": "Celestial Helix",
+  "seed": 42,
+  "duration": 12,
+  "layers": [
+    {
+      "id": "double_helix",
+      "geometry": {
+        "type": "helix",
+        "radius": 0.48,
+        "height": 1.8,
+        "turns": 3
+      },
+      "style": {
+        "color": "#6F80FF",
+        "width": 0.023,
+        "spacing": 0.014,
+        "glow": 0.65,
+        "color_end": "#E283FF"
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 2
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        },
+        {
+          "type": "pulse",
+          "amplitude": 0.08,
+          "cycles": 2
+        }
+      ]
+    },
+    {
+      "id": "gold_ring",
+      "geometry": {
+        "type": "torus",
+        "radius": 0.85,
+        "tube_radius": 0.12,
+        "count": 1600
+      },
+      "style": {
+        "color": "#FFD06D",
+        "size": 0.009,
+        "glow": 0.35,
+        "opacity": 0.8
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "degrees": 25
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -2
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.17,
+        "count": 800,
+        "distribution": "surface"
+      },
+      "style": {
+        "color": "#72E9FF",
+        "size": 0.012,
+        "glow": 0.6
+      },
+      "animation": [
+        {
+          "type": "bob",
+          "amplitude": 0.4,
+          "cycles": 2
+        },
+        {
+          "type": "pulse",
+          "amplitude": 0.2,
+          "cycles": 3
+        }
+      ]
+    }
+  ]
+}

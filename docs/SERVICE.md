@@ -1,0 +1,77 @@
+# 独立生成サービス
+
+Serverとは別プロセスとして起動します．LLMは外部のOpenAI互換APIです．生成処理はCPUのみで動きます．文字処理は今回追加していません．Server側のテキスト入力・GLB結果処理が実装されるまでは，このサービスを従来のServer v0.2.0-preview1に直接登録できません．
+
+## ネイティブ起動（Linux）
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[service,test]'
+# 静的SPZも提供する場合だけ（公式固定リビジョン，C++ビルド依存が必要）
+python -m pip install -r requirements-spz.txt
+make test PYTHON=python
+cp -n .env.example .env
+chmod 600 .env
+```
+
+既存dev2の`.env`を使用する場合はLLM設定を引き継ぎ，`GS_GENERATOR_KEY`を追加してください．専用キーの生成例（既にある場合は上書きしない）:
+
+```sh
+# キーを設定していない場合に一度だけ実行
+printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
+```
+
+LLMのURL，モデルID，キー等を編集し，起動します．
+
+```sh
+set -a; source .env; set +a
+gaussianart-serve --host 127.0.0.1 --port 8103
+```
+
+## Docker（未ビルド・未稼働のレシピ）
+
+同じ`.env`を用います．Dockerコンテナから到達できるLLM URLに設定してください．コンテナ内のlocalhostはホストではありません．CAファイルを使う場合はコンテナ内のパスに読み取り専用でマウントしてください．HTTPの使用は閉域開発環境に限り明示設定してください．
+
+```sh
+docker compose config --quiet
+docker compose up -d --build
+docker compose logs -f gaussianart
+```
+
+既定のホスト側バインドは127.0.0.1:8103．別コンテナや別ホストから利用する場合は適切な閉域ネットワークとTLS終端・ファイアウォールを構成してください．Serverの署名鍵・APIキー・データボリュームをマウントしません．公式SPZバインディングを含むCPUイメージをビルドする設計ですが，実際のビルドは未確認です．`docker compose stop`で停止します．
+
+## API動作確認
+
+別端末で同じ`.env`を読み込みます．キーの値をログ・共有文書に貼らないでください．
+
+```sh
+set -a; source .env; set +a
+BASE=http://127.0.0.1:8103
+curl -fsS "$BASE/health"
+curl -fsS "$BASE/v1/info" -H "Authorization: Bearer $GS_GENERATOR_KEY" | python -m json.tool
+JOB=$(python -c 'import uuid; print(uuid.uuid4())')
+curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
+  --form-string "job_id=$JOB" --form-string 'model=gaussianart-animated' \
+  --form-string 'prompt=青と金の光で構成された回転する立体魔法陣' \
+  --form-string 'quality=standard' | python -m json.tool
+# completedになるまで繰り返す．failed/cancelledなら結果を取得しない．
+curl -fsS "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR_KEY" | python -m json.tool
+mkdir -p output
+curl -fsS "$BASE/v1/jobs/$JOB/result" -H "Authorization: Bearer $GS_GENERATOR_KEY" -o output/service-art.glb
+sha256sum output/service-art.glb
+# 状態に記載されたSHA-256・バイト数と照合してから利用する．
+curl -fsS -X DELETE "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR_KEY"
+```
+
+`gaussianart-static`が`/v1/info`に存在する場合は，そのモデルを指定してSPZを生成できます．出力ファイル名を`.spz`にしてください．
+
+## 運用上の制限
+
+1プロセス・1生成スレッド．1つの専用サービスキーが信頼境界です（多テナント隔離なし）．ジョブと生成済みバイト列は揮発性メモリに保持し，再起動で消失します．最大100件，待機・実行中16件，結果1件16 MiB，保持結果合計128 MiB．保持容量不足時は新規生成結果を失敗とし，既存結果は削除しません．完了後TTLは既定3600秒，`--ttl`で変更可能．生成時間制限は既定1800秒，`--timeout`で変更可能ですが，LLM通信中の強制中断ではなく協調的な制限です．キャンセルは即座に状態に反映され，実行中の通信が戻るまで次の仕事は開始しません．実行スレッドが解放されるまでDELETEは409になる場合があります．Uvicornの複数workerは使わないでください．インターネットへの直接公開を想定しません．公開healthは生存確認のみです．生成サービスは署名せず，カタログ側で形式検証・SHA-256・署名を実施してください．
+
+サムネイル，カメラ，リモートからの作品修正・設計JSON取得は未提供です．CLIの`revise`は従来通り利用できます．
+
+## 文字生成
+
+APIの変更はありません．テキスト指示に文字を含められます．DockerfileにNoto CJK・DejaVuを追加しました．ネイティブ起動前には `sudo apt install fonts-dejavu-core fonts-noto-cjk` と `gaussianart fonts` を実行してください．詳細：[文字仕様](TEXT.md)．

@@ -1,0 +1,48 @@
+# LLM planner
+
+The independent Core still accepts local design JSON without network access. The planner uses the Python standard library to call an operator-configured OpenAI-compatible `/chat/completions` endpoint. No new runtime packages; no SDK, GPU, model downloads, tool calls, shell or generated code. The API prefix (usually `/v1`) is part of the base URL.
+
+## Configuration
+
+Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit model and endpoint, and export with `set -a; source .env; set +a`. The CLI does not automatically read `.env`. Never commit keys. Local services that do not require a key may leave it empty. Remote HTTP requires `GS_ART_LLM_ALLOW_HTTP=1` and is only for an isolated development network. HTTPS verifies certificates; a private CA may be specified with `GS_ART_LLM_CA_FILE`. No automatic redirects or environment proxy usage. No arbitrary endpoint supplied by a model.
+
+| Environment variable | Default / behavior |
+| --- | --- |
+| GS_ART_LLM_BASE_URL | required, e.g. `http://127.0.0.1:8000/v1` |
+| GS_ART_LLM_MODEL | required, actual gateway model ID |
+| GS_ART_LLM_API_KEY | empty or Bearer token |
+| GS_ART_LLM_RESPONSE_MODE | `json_object`, `prompt`, `json_schema` |
+| GS_ART_LLM_REASONING_EFFORT | `auto` (omit), `none`, `low`, `medium`, `high` |
+| GS_ART_LLM_TIMEOUT | 180 seconds, 1–900, socket timeout per request (not a wall-clock job deadline) |
+| GS_ART_LLM_ATTEMPTS | 3, 1–4 total requests for design validation failures |
+| GS_ART_LLM_ALLOW_HTTP | 0, 1 explicitly allows remote plain HTTP |
+| GS_ART_LLM_CA_FILE | optional custom TLS CA file |
+| GS_ART_LLM_MAX_TOKENS | unset, optionally 256–65536 |
+| GS_ART_LLM_TOKEN_FIELD | `max_tokens` or `max_completion_tokens` |
+
+`json_object` requests JSON mode; `prompt` omits response_format for gateways without structured output support. `json_schema` sends the existing draft-2020-12 schema with `strict:false` because its optional fields and oneOf are not the strict OpenAI subset; compatibility depends on provider. No automatic mode fallback. All modes validate locally, and no mode guarantees artistic quality. `reasoning_effort=auto` omits the field; other choices are forwarded only when explicitly set. Token-limit fields are omitted by default. HTTP/transport errors, refusals, truncated results and invalid response envelopes fail immediately; only rejected design content gets a bounded repair request, using original artistic request plus validation feedback. The response must contain a single JSON object, not Markdown fences or prose. Response envelope limited to 1 MiB, design 256 KiB, prompt 16 KiB. Invalid designs are never executed or silently reduced.
+
+## Commands
+
+```sh
+gaussianart generate --prompt 'Create a luminous blue and golden spiral sculpture' --motion animated --output output/spiral.glb
+gaussianart revise --design output/spiral.glb.design.json --prompt 'Make it more delicate and halve the spin speed' --output output/spiral2.glb
+gaussianart generate --prompt 'A still abstract sculpture' --output output/sculpture.spz
+```
+
+`--prompt-file` accepts UTF-8 text instead of `--prompt`. `--motion auto` is default; `static` or `animated` forces the relevant constraint. SPZ always requires static and the separately installed encoder. A GLB may be static or animated. `--quality` sets a hard point limit; not an automatic detail reduction. The planner does not select existing examples. Revision sends the previous complete design and requests a new complete design; preservation of requested unchanged details is best effort, not a semantic guarantee. Saved designs can be edited/recompiled offline using `generate --design`.
+
+For LLM generation `art.glb`, `art.glb.design.json` and `art.glb.report.json` are produced. Report includes the original prompt, model, response mode, attempt count, generation/validation/export time and file metadata, not the API key, URL or raw model reasoning. Prompts and generated designs can contain private data; only share them deliberately. All three files are staged before publication; individual file creation/replacement is atomic, not a multi-file transaction. No overwrite without `--force`; use new names for revisions. A process crash or failed forced replacement can leave a partial group of files. No automatic history database.
+
+## Python API
+
+```python
+from gaussianart import LLMConfig, OpenAIPlanner, plan_design, write_glb
+planner = OpenAIPlanner(LLMConfig.from_env())
+result = plan_design('A rotating crown of stars', planner, motion='animated')
+write_glb(result.scene, 'stars.glb')
+```
+
+`PlanResult` includes validated design, compiled scene, attempts, LLM seconds and validation/compile seconds. For revision pass `previous=load_design(...)`. The planner and CLI are independent of HTTP job management; the optional Generator API adapter calls this same planner. LLM response mode support, quality and latency must be evaluated with the actual configured model; mocked responses are not real LLM generation.
+
+The planner advertises available font aliases and `text` geometry. See [text geometry](TEXT.md). The schema remains v1 and all existing shapes are unchanged. User-generated Japanese text GLBs have been reported; exhaustive literal-text fidelity is not verified.
