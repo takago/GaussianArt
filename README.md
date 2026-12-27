@@ -1,51 +1,290 @@
-# GaussianArt v0.1.0
+# GaussianArt
 
-CPU procedural 3D Gaussian art compiler. An independent project; no runtime dependency on GaussianSplat-Server or GaussianSplat-DotNet. Supports bounded JSON designs and natural-language design/revision via an optional OpenAI-compatible LLM endpoint. Includes an optional standalone Generator API service and a Docker build recipe. The current Server catalogue requires the text/GLB protocol extension before integration.
+**Turn imagination into animated 3D Gaussian art.**
 
-[日本語ガイド](README.ja.md) · [Design format](docs/DESIGN.md) · [Server contract](docs/GENERATOR-API.md)
+[日本語](README.ja.md) · [Releases](https://github.com/takago/GaussianArt/releases) · [Design specification](docs/DESIGN.md) · [Generator API](docs/GENERATOR-API.md)
 
-```sh
-sudo apt install fonts-dejavu-core fonts-noto-cjk
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[test]'
-make test PYTHON=python
-make demo PYTHON=python
-gaussianart generate --design examples/celestial-helix.json --output output/custom.glb
+![MIT License](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![CPU](https://img.shields.io/badge/generation-CPU-green) ![GLB and SPZ](https://img.shields.io/badge/output-GLB%20%7C%20SPZ-blue)
+
+GaussianArt is an open-source **LLM-driven procedural 3D Gaussian Splatting engine** that turns natural-language descriptions into animated spatial artwork, luminous typography, magical circles and abstract sculptures.
+
+Instead of reconstructing a scene from images or optimizing a neural 3D representation, GaussianArt lets an LLM design an artwork as structured JSON and compiles that design into Gaussian geometry and animation on the CPU. No diffusion model, training or 3D optimization is required. An external LLM is optional for manual design and may have its own compute requirements.
+
+## What can you create?
+
+| Example | Artwork | Design |
+| --- | --- | --- |
+| Celestial Helix | Luminous spiral sculpture | [JSON](examples/celestial-helix.json) |
+| Luminous Rosette | Decorative geometric rosette | [JSON](examples/luminous-rosette.json) |
+| Prism Garden | Static abstract sculpture | [JSON](examples/prism-garden.json) |
+| Burst Study | Animated expansion and motion | [JSON](examples/burst-study.json) |
+| Luminous Kanji | Luminous Japanese character with depth | [JSON](examples/luminous-kanji.json) |
+| Circular Script | Circular lettering and geometric ornament | [JSON](examples/circular-script.json) |
+| Lab Logo | Japanese and Latin spatial lettering | [JSON](examples/lab-logo.json) |
+
+All seven sample designs are included. They are editable data, not templates selected by the LLM. Generate their GLB files offline with `make demo`.
+
+## Highlights
+
+- **Natural language to 3D:** create and revise designs using local or hosted LLMs through an OpenAI-compatible chat completion endpoint.
+- **Procedural geometry:** nine primitives, including curves, helices, spheres, rings, particle clouds and text; radial and linear repetition.
+- **Spatial typography:** Japanese and Latin lettering, supported symbols, filled or outlined glyphs, horizontal, vertical and circular placement, and volumetric depth.
+- **Color and motion:** gradients, translucent halos, rotation, orbit, oscillation, pulsing and explicit loop keyframes.
+- **Editable designs:** save JSON, change parameters and regenerate offline with seeded sampling.
+- **Bounded compilation:** validate designs and Gaussian budgets without executing arbitrary LLM-generated code.
+- **Flexible integration:** CLI, Python API, optional standalone HTTP Generator API and Docker build recipe.
+
+## How it works
+
+```mermaid
+flowchart TD
+    P["Natural-language prompt"] --> L["OpenAI-compatible LLM"]
+    L --> J["Structured design JSON"]
+    M["Manual JSON design"] --> J
+    J --> V["Schema, geometry and budget validation"]
+    V --> C["GaussianArt CPU compiler"]
+    C --> G["Gaussian GLB: static or animated"]
+    C --> S["SPZ: static, optional encoder"]
+    G --> W["Compatible Gaussian viewer"]
+    S --> W
 ```
 
-Static GLB is available for testing. For the preferred static SPZ output, separately install the official encoder pinned to the Server's baseline (requires native build dependencies, see Japanese guide):
+The LLM designs geometry, lettering, colors, placement and motion; GaussianArt handles mathematical construction and export. The core requires neither an LLM nor the other GaussianSplat projects.
 
-```sh
+## Quick start — generate artwork offline
+
+The following commands target Debian, Ubuntu and Linux Mint. Python 3.11+ is required (3.12–3.13 recommended).
+
+```bash
+sudo apt install git make python3-venv fonts-dejavu-core fonts-noto-cjk
+git clone https://github.com/takago/GaussianArt.git
+cd GaussianArt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+
+gaussianart --version
+gaussianart fonts
+mkdir -p output
+gaussianart generate --design examples/luminous-rosette.json --output output/rosette.glb
+```
+
+Generate all seven examples:
+
+```bash
+make demo PYTHON=python
+```
+
+The files are placed in `output/`. The demo target overwrites its own example outputs.
+
+### View your artwork
+
+Use a viewer supporting `KHR_gaussian_splatting` and node animation, such as [GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet). Ordinary mesh-only GLB viewers may not display Gaussian geometry.
+
+From the viewer checkout, after following its setup instructions:
+
+```bash
+./run.sh /absolute/path/to/GaussianArt/output/luminous-rosette.glb --controls
+```
+
+For a configured Quest viewer, the object-transfer command can also be used:
+
+```bash
+make quest-push-object MODEL=/absolute/path/to/GaussianArt/output/luminous-rosette.glb
+```
+
+## Create with natural language
+
+### 1. Configure an LLM
+
+```bash
+cp -n .env.example .env
+chmod 600 .env
+```
+
+Edit `.env` with your actual endpoint, model ID and API key:
+
+```dotenv
+GS_ART_LLM_BASE_URL=https://your-gateway.example/v1
+GS_ART_LLM_MODEL=your-model-id
+GS_ART_LLM_API_KEY='your-api-key'
+GS_ART_LLM_RESPONSE_MODE=json_object
+GS_ART_LLM_REASONING_EFFORT=auto
+```
+
+```bash
+set -a; source .env; set +a
+```
+
+The base URL includes the API prefix (usually `/v1`), not `/chat/completions`. For providers without JSON mode, set `GS_ART_LLM_RESPONSE_MODE=prompt` and export again. The optional `json_schema` mode is provider-dependent. `auto` omits the reasoning effort parameter. Never commit keys. See [LLM configuration](docs/LLM.md) for TLS, timeout and provider options.
+
+### 2. Generate an animated sculpture
+
+```bash
+gaussianart generate \
+  --prompt 'Create a luminous blue-white triple helix surrounded by orbiting golden stars.' \
+  --quality standard --motion animated \
+  --output output/stars.glb
+```
+
+LLM generation saves the GLB, `stars.glb.design.json` (editable design) and `stars.glb.report.json` (generation metadata and original prompt).
+
+### 3. Revise or edit the design
+
+```bash
+gaussianart revise \
+  --design output/stars.glb.design.json \
+  --prompt 'Make it more delicate, add violet accents, and slow down the rotation.' \
+  --output output/stars-v2.glb
+```
+
+Alternatively edit the design JSON yourself and regenerate without an LLM:
+
+```bash
+gaussianart generate --design output/stars.glb.design.json --output output/stars-offline.glb
+```
+
+Use new filenames or explicitly pass `--force` to overwrite. Review prompts and sidecars before sharing them.
+
+## Typography and magical circles
+
+```bash
+gaussianart generate \
+  --prompt 'Create a blue and gold rotating magic circle with the Japanese lettering "天地創造・星光月影" along its circumference.' \
+  --quality high --motion animated --output output/magic-circle.glb
+
+gaussianart generate --design examples/lab-logo.json --output output/logo.glb
+```
+
+Text is converted into ordinary Gaussians using system fonts, without embedding fonts or textures. Available aliases: `sans`, `serif`, `mono`, `sans_jp`, `serif_jp`. Check availability with `gaussianart fonts`. Exact wording in an LLM-designed artwork should be checked visually; circular layout does not automatically justify text around a full circle. See [text geometry](docs/TEXT.md).
+
+## Design and quality controls
+
+| Quality | Maximum Gaussians |
+| --- | ---: |
+| `draft` | 5,000 |
+| `standard` | 20,000 |
+| `high` | 50,000 |
+| `ultra` | 100,000 |
+
+Limits include repeated and halo Gaussians. These are hard budgets, not automatic decimation settings. Invalid or over-budget designs are rejected.
+
+```bash
+gaussianart schema > schema.json
+gaussianart validate --design examples/celestial-helix.json
+```
+
+See [design specification](docs/DESIGN.md) for geometry, style, transforms, motion and numerical conventions.
+
+## Output formats
+
+| Format | Motion | Notes |
+| --- | --- | --- |
+| GLB | Static or animated | Self-contained float32 SH0 Gaussian data and node TRS animation |
+| SPZ v4 | Static only | Requires the separately installed official encoder |
+
+To try SPZ, install the pinned encoder (native build dependencies such as a C++ toolchain, CMake and Python headers may be needed):
+
+```bash
 python -m pip install -r requirements-spz.txt
 gaussianart generate --design examples/prism-garden.json --output output/prism-garden.spz
 ```
 
-Features: 9 shape primitives including text, arc-length anisotropic strokes, adaptive cubic Bezier flattening, seeded particles, repeat, color gradient, alpha-blended glow, uniform TRS, procedural spin/orbit/bob/pulse and explicit loop keyframes. Standard self-contained float32 SH0 Gaussian GLB. The seven examples are data files, not selected generator templates.
+## Python API
 
-The included Python tests verify generated GLB structure, numeric data and mocked LLM HTTP interactions. The dev1 Server validator passed all four sample GLBs; the user reported all four examples displayed. Real LLM generation has been reported by the user for earlier builds, including Japanese text GLBs. Native SPZ, Docker runtime and integrated catalogue operation remain unverified here. See [verification](docs/VERIFICATION.md). No arbitrary code execution, external asset references, GPU or model downloads in the core.
+Compile a design directly:
 
-Licensed under MIT; see [LICENSE](LICENSE).
+```python
+from gaussianart import load_design, compile_design, write_glb
 
-## Natural language
-
-Copy `.env.example` to `.env`, edit, then export the environment (`set -a; source .env; set +a`). See [LLM configuration and limitations](docs/LLM.md).
-
-```sh
-gaussianart generate --prompt "A rotating crown of stars" --motion animated --output output/stars.glb
-gaussianart revise --design output/stars.glb.design.json --prompt "Make the stars gold" --output output/stars2.glb
+scene = compile_design(load_design("examples/celestial-helix.json"))
+write_glb(scene, "art.glb")
 ```
 
-## Independent Generator API / 独立生成サービス
+Or use the configured LLM:
 
-See [service guide](docs/SERVICE.md) and [API contract](docs/GENERATOR-API.md). Install with `pip install -e '.[service,test]'`, set a distinct `GS_GENERATOR_KEY` and the LLM configuration, then `gaussianart-serve`. Docker build, real service-to-catalogue integration and native SPZ remain local acceptance tests. The user verified dev2 real Gemma generation and viewing; no new real provider calls were made here. Text geometry is included.
+```python
+from gaussianart import LLMConfig, OpenAIPlanner, plan_design, write_glb
 
-## Text / lettering
-
-```sh
-sudo apt install fonts-dejavu-core fonts-noto-cjk
-gaussianart fonts
-gaussianart generate --design examples/lab-logo.json --output output/lab-logo.glb
+planner = OpenAIPlanner(LLMConfig.from_env())
+result = plan_design("A rotating crown of stars", planner, motion="animated")
+write_glb(result.scene, "stars.glb")
 ```
 
-Japanese/Latin supported glyphs, fill/outline, line/vertical/circular layout and volumetric depth. See [text geometry](docs/TEXT.md) for fields, limitations and examples. Install fonts before `make demo`. No font files are bundled.
+## Standalone Generator API
+
+Run GaussianArt as an independent service with Bearer authentication, a job queue, cancellation, result retrieval and SHA-256 metadata. The same compiler powers the CLI and service.
+
+```bash
+python -m pip install -e '.[service]'
+# Configure the LLM in .env as described above.
+# If GS_GENERATOR_KEY is empty, generate a separate strong key once:
+printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
+set -a; source .env; set +a
+gaussianart-serve --host 127.0.0.1 --port 8103
+```
+
+From another terminal, in the same checkout with the virtual environment active:
+
+```bash
+set -a; source .env; set +a
+BASE=http://127.0.0.1:8103
+curl -fsS "$BASE/health"
+curl -fsS "$BASE/v1/models" -H "Authorization: Bearer $GS_GENERATOR_KEY"
+JOB=$(python -c 'import uuid; print(uuid.uuid4())')
+curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
+  --form-string "job_id=$JOB" --form-string 'model=gaussianart-animated' \
+  --form-string 'prompt=A luminous rotating sculpture' --form-string 'quality=standard'
+curl -fsS "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR_KEY"
+# Repeat the status request until completed. Do not download failed/cancelled jobs.
+mkdir -p output
+curl -fsS "$BASE/v1/jobs/$JOB/result" -H "Authorization: Bearer $GS_GENERATOR_KEY" -o output/service-art.glb
+```
+
+The animated model returns GLB. The static model (`gaussianart-static`) is advertised only if the SPZ binding is installed. Verify the downloaded length and SHA-256 against the job metadata. Jobs are ephemeral, with one generation worker; the service is intended for trusted networks, not direct public Internet exposure.
+
+### Docker
+
+A CPU Dockerfile and Compose recipe are included. Configure the same `.env`, using an LLM address reachable from inside the container (not the host's loopback address).
+
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose logs -f gaussianart
+```
+
+Default host binding: `127.0.0.1:8103`. See [service guide](docs/SERVICE.md) and [API contract](docs/GENERATOR-API.md) for deployment, limits and lifecycle. Docker runtime validation is pending.
+
+## Related projects
+
+| Project | Role |
+| --- | --- |
+| [GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet) | Gaussian rendering and viewing on Linux and Quest |
+| [GaussianSplat-Server](https://github.com/takago/GaussianSplat-Server) | Content management and distribution; intended integration through the text/GLB Generator API extension |
+
+Neither project is required by the compiler. Full catalogue integration requires compatible Server support and has not been verified end to end.
+
+## Development and limitations
+
+```bash
+python -m pip install -e '.[service,test]'
+make test PYTHON=python
+make benchmark PYTHON=python
+```
+
+The v0.1.0 release preparation recorded 105 passing tests and one skipped native SPZ test. Real LLM-generated artwork, including Japanese lettering, has been produced during development. Native SPZ encoding, Docker runtime and full catalogue integration remain acceptance tests; see [verification](docs/VERIFICATION.md).
+
+GaussianArt targets procedural abstract art and spatial lettering, not photorealistic reconstruction. Motion uses node-level TRS rather than per-Gaussian deformation or physics. Glow is an alpha-blended halo, not true emission or bloom. Text uses basic glyph placement rather than full professional typesetting.
+
+## Documentation
+
+- [Design specification](docs/DESIGN.md)
+- [LLM planner](docs/LLM.md)
+- [Text geometry](docs/TEXT.md)
+- [Service guide](docs/SERVICE.md)
+- [Generator API contract](docs/GENERATOR-API.md)
+- [Verification](docs/VERIFICATION.md)
+
+## License
+
+[MIT](LICENSE).

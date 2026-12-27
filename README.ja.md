@@ -1,88 +1,290 @@
-# GaussianArt v0.1.0
+# GaussianArt
 
-自然言語からLLMが設計する3次元芸術のための独立したCPU生成エンジンです．構造化JSONからの生成に加え，OpenAI互換APIを利用した自然言語からの作品設計・修正が可能です．独立したHTTP生成サービスとDocker構成を追加しました（Docker実動作は未確認）．日本語・英語の文字生成にも対応します．GaussianSplat-ServerとGaussianSplat-DotNetは変更しません．
+**想像を，動く3次元Gaussianアートへ．**
 
-## 導入と試験
+[English](README.md) · [リリース](https://github.com/takago/GaussianArt/releases) · [設計仕様](docs/DESIGN.md) · [Generator API](docs/GENERATOR-API.md)
 
-Python 3.11以降（3.12〜3.13を推奨），Git，makeを使用します．日本語・英字のサンプル生成にはシステムフォントが必要です．
+![MIT License](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![CPU](https://img.shields.io/badge/generation-CPU-green) ![GLB and SPZ](https://img.shields.io/badge/output-GLB%20%7C%20SPZ-blue)
 
-```sh
-sudo apt install fonts-dejavu-core fonts-noto-cjk
+GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔法陣，抽象彫刻などを生成する，オープンソースの **LLM駆動型・手続き的3D Gaussian Splatting生成エンジン** です．
+
+画像から3D形状を復元したり，ニューラル表現を最適化したりするのではなく，LLMが作品を構造化JSONとして設計し，GaussianArtがCPU上でその設計をGaussian形状とアニメーションに変換します．拡散モデル，学習，3D最適化は不要です．手動設計ではLLMも不要です（外部LLMの推論に必要な計算資源は別です）．
+
+## どのような作品を作れるか
+
+| サンプル | 内容 | 設計データ |
+| --- | --- | --- |
+| Celestial Helix | 光る螺旋の立体彫刻 | [JSON](examples/celestial-helix.json) |
+| Luminous Rosette | 幾何学的な装飾模様 | [JSON](examples/luminous-rosette.json) |
+| Prism Garden | 静的な抽象彫刻 | [JSON](examples/prism-garden.json) |
+| Burst Study | 拡大・移動する立体表現 | [JSON](examples/burst-study.json) |
+| Luminous Kanji | 奥行きのある発光漢字 | [JSON](examples/luminous-kanji.json) |
+| Circular Script | 円周文字と幾何学装飾 | [JSON](examples/circular-script.json) |
+| Lab Logo | 日本語と英字の立体ロゴ | [JSON](examples/lab-logo.json) |
+
+7作品の設計データを同梱しています．これらはLLMが選択するテンプレートではなく，編集可能な独立した設計例です．`make demo`でLLMを使わずにGLBを生成できます．
+
+## 特徴
+
+- **自然言語から3D生成**：OpenAI互換APIを通じてローカルまたはクラウドのLLMを利用し，新規設計や作品の修正が可能．
+- **手続き的な幾何形状**：曲線，螺旋，球，リング，粒子群，文字など9種類のプリミティブと放射状・直線状の反復．
+- **空間文字表現**：日本語・英字・対応記号，塗りつぶし・輪郭，横書き・縦配置・円周配置，奥行き付き文字．
+- **色彩と動き**：色勾配，半透明の光輪，回転・公転・上下運動・脈動・明示的なループキーフレーム．
+- **編集可能な設計**：JSONの保存・編集・オフライン再生成，シード付きサンプリング．
+- **制約付き生成**：設計とGaussian数上限を検証し，LLMが生成する任意のプログラムは実行しない．
+- **柔軟な利用方法**：CLI，Python API，独立HTTP Generator API，Docker構成．
+
+## システム構成
+
+```mermaid
+flowchart TD
+    P["自然言語による指示"] --> L["OpenAI互換LLM"]
+    L --> J["構造化設計JSON"]
+    M["手動で作成したJSON"] --> J
+    J --> V["スキーマ・形状・個数制限の検証"]
+    V --> C["GaussianArt CPU生成エンジン"]
+    C --> G["Gaussian GLB：静的・動的"]
+    C --> S["SPZ：静的・追加エンコーダ"]
+    G --> W["Gaussian対応Viewer"]
+    S --> W
+```
+
+LLMは形状，文字，色彩，配置，動きを設計し，GaussianArtは数学的な形状生成とファイル出力を担当します．生成エンジンはLLMや他のGaussianSplatプロジェクトから独立しています．
+
+## クイックスタート — LLMなしで作品を生成する
+
+以下はDebian，Ubuntu，Linux Mint向けの手順です．Python 3.11以降（3.12〜3.13推奨）が必要です．
+
+```bash
+sudo apt install git make python3-venv fonts-dejavu-core fonts-noto-cjk
+git clone https://github.com/takago/GaussianArt.git
+cd GaussianArt
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[test]'
-make test PYTHON=python
+python -m pip install -e .
+
+gaussianart --version
+gaussianart fonts
+mkdir -p output
+gaussianart generate --design examples/luminous-rosette.json --output output/rosette.glb
+```
+
+全7作品の生成：
+
+```bash
 make demo PYTHON=python
 ```
 
-`output/`に7作品のGLBを生成します．既存Viewerのディレクトリで以下を実行できます．`/path/to/GaussianArt`は展開先に変更してください．
+生成先は`output/`です．`make demo`は同名のサンプル出力を上書きします．
 
-```sh
-./run.sh /path/to/GaussianArt/output/luminous-rosette.glb --controls
-./run.sh /path/to/GaussianArt/output/celestial-helix.glb --controls
-make quest-push-object MODEL=/path/to/GaussianArt/output/luminous-rosette.glb
+### 作品を鑑賞する
+
+`KHR_gaussian_splatting`とノードアニメーションに対応したViewerを使用します．例えば[GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet)が利用できます．一般的なメッシュ専用GLB ViewerではGaussian形状を表示できない場合があります．
+
+ViewerのREADMEに従ってセットアップした後，Viewerのディレクトリで実行します．パスは実際の展開先に置き換えてください．
+
+```bash
+./run.sh /absolute/path/to/GaussianArt/output/luminous-rosette.glb --controls
 ```
 
-## SPZ（静的作品）
+Quest Viewerをセットアップ済みの場合は，オブジェクト転送も利用できます．
 
-公式SPZライブラリの固定リビジョンを利用します．Linuxでは必要に応じてC/C++コンパイラ，CMake，Python開発ヘッダ等のネイティブビルド依存を導入してください．既存Serverの変換環境と同じピンです．
-
-```sh
-python -m pip install -r requirements-spz.txt
-make test PYTHON=python
-gaussianart generate --design examples/prism-garden.json --output output/prism-garden.spz
+```bash
+make quest-push-object MODEL=/absolute/path/to/GaussianArt/output/luminous-rosette.glb
 ```
 
-SPZバインディングがない場合はSPZ出力のみ明示的に失敗します．GLB出力は利用できます．SPZの実エンコードは今回の準備環境で未検証です．
+## 自然言語から作品を生成する
 
-## 任意の作品を設計
+### 1．LLMの設定
 
-```sh
-gaussianart schema > schema.json
-gaussianart validate --design examples/celestial-helix.json
-gaussianart generate --design examples/celestial-helix.json --quality standard --output my-art.glb
-```
-
-JSONの形状・配色・反復・動きを編集してください．品質プリセットは個数上限であり，自動間引きではありません．上限を超えた場合は間隔・反復・粒子数等を見直します．既存の出力はCLIで`--force`を指定しない限り上書きしません．
-
-Python API：
-
-```python
-from gaussianart import load_design, compile_design, write_glb
-scene = compile_design(load_design('examples/celestial-helix.json'))
-write_glb(scene, 'my-art.glb')
-```
-
-- [設計仕様](docs/DESIGN.md)
-- [Server連携仕様案](docs/GENERATOR-API.md)
-- [実施済み／未実施の試験](docs/VERIFICATION.md)
-
-MITライセンスです．[LICENSE](LICENSE)を参照してください．
-
-## LLMで作品を作る
-
-```sh
+```bash
 cp -n .env.example .env
 chmod 600 .env
-# .env の接続先・モデル名・APIキーを編集
-set -a; source .env; set +a
-gaussianart generate --prompt "青白い光を放つ二重螺旋の周囲を金色の星が回転する" --motion animated --output output/stars.glb
-gaussianart revise --design output/stars.glb.design.json --prompt "もっと繊細にして回転速度を半分にする" --output output/stars2.glb
 ```
 
-JSON mode非対応のGatewayでは `GS_ART_LLM_RESPONSE_MODE=prompt` を試してください．`reasoning_effort=auto` はパラメータを送信しません．静的SPZには別途公式エンコーダが必要です．生成物とともに設計JSON・レポートを保存します．レポートには元の指示文が含まれるため，公開時は注意してください．dev2でGemma-4-26Bとの実通信と鑑賞をユーザが確認済みです．dev4では日本語文字入りのGLB生成をユーザが確認済みです．全ての描画条件での可読性は未検証です．詳細は [LLM設定と制約](docs/LLM.md) を参照してください．
+`.env`に実際の接続先，モデルID，APIキーを記入します．
 
-## Independent Generator API / 独立生成サービス
+```dotenv
+GS_ART_LLM_BASE_URL=https://your-gateway.example/v1
+GS_ART_LLM_MODEL=your-model-id
+GS_ART_LLM_API_KEY='your-api-key'
+GS_ART_LLM_RESPONSE_MODE=json_object
+GS_ART_LLM_REASONING_EFFORT=auto
+```
 
-詳しい起動・curl試験方法は[サービスガイド](docs/SERVICE.md)，連携仕様は[Generator API拡張案](docs/GENERATOR-API.md)を参照してください．`pip install -e '.[service,test]'`でサービス依存を導入し，専用の`GS_GENERATOR_KEY`を設定して`gaussianart-serve`を起動します．文字処理も利用できます．Serverとの連携は対応するテキスト・GLB拡張が必要です．
+```bash
+set -a; source .env; set +a
+```
 
-## 文字生成
+URLにはAPIプレフィックス（通常`/v1`）を含め，`/chat/completions`は含めません．JSON mode非対応のLLMでは`GS_ART_LLM_RESPONSE_MODE=prompt`に変更して再度環境変数を読み込みます．`json_schema`モードの対応状況は接続先に依存します．`reasoning_effort=auto`ではパラメータを送信しません．APIキーをGitに登録しないでください．TLS，タイムアウトなどは[LLM設定](docs/LLM.md)を参照してください．
 
-```sh
-gaussianart fonts
-gaussianart generate --design examples/luminous-kanji.json --output output/kanji.glb
-gaussianart generate --design examples/circular-script.json --output output/circle.glb
+### 2．動く立体芸術作品を作る
+
+```bash
+gaussianart generate \
+  --prompt '青白く光る三重螺旋の周囲を金色の星々がゆっくり公転する幻想的な作品を作ってください．' \
+  --quality standard --motion animated \
+  --output output/stars.glb
+```
+
+LLMによる生成では，GLBに加えて`stars.glb.design.json`（編集可能な設計），`stars.glb.report.json`（生成情報と元の指示文）が保存されます．
+
+### 3．自然言語で作品を修正する
+
+```bash
+gaussianart revise \
+  --design output/stars.glb.design.json \
+  --prompt 'もっと繊細にして紫色を加え，回転速度を遅くしてください．' \
+  --output output/stars-v2.glb
+```
+
+設計JSONを直接編集すれば，LLMなしで再生成できます．
+
+```bash
+gaussianart generate --design output/stars.glb.design.json --output output/stars-offline.glb
+```
+
+既存ファイルを上書きする場合は明示的に`--force`を指定します．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
+
+## 立体文字・魔法陣・ロゴ
+
+```bash
+gaussianart generate \
+  --prompt '「天地創造・星光月影」という文字を円周上に配置した青と金の回転する魔法陣を作ってください．' \
+  --quality high --motion animated --output output/magic-circle.glb
+
 gaussianart generate --design examples/lab-logo.json --output output/logo.glb
 ```
 
-`geometry.type=text`で日本語・英字・対応する記号，塗りつぶし・輪郭，横書き・縦配置・円周配置，奥行き付き文字を生成できます．既存のstyle・transform・repeat・animationを利用します．縦配置は文字を直立して並べる簡易方式です．高度な組版・任意フォント登録・文字単位の自動アニメーションは未対応です．詳細は[文字仕様](docs/TEXT.md)を参照してください．
+システムフォントから文字を通常のGaussian形状に変換するため，フォントファイルやテクスチャを出力に埋め込む必要はありません．登録名は`sans`，`serif`，`mono`，`sans_jp`，`serif_jp`です．`gaussianart fonts`で導入状況を確認できます．LLMが指示どおりの文字列を出力したかは目視確認してください．円周文字は自動的に円周全体へ均等配置されるわけではありません．詳細は[文字仕様](docs/TEXT.md)を参照してください．
+
+## 設計と品質設定
+
+| 品質 | 最大Gaussian数 |
+| --- | ---: |
+| `draft` | 5,000 |
+| `standard` | 20,000 |
+| `high` | 50,000 |
+| `ultra` | 100,000 |
+
+反復と光輪用Gaussianも上限に含まれます．自動間引きの設定ではなく，生成可能な個数の上限です．不正な設計や上限超過はエラーになります．
+
+```bash
+gaussianart schema > schema.json
+gaussianart validate --design examples/celestial-helix.json
+```
+
+幾何形状，色，座標変換，動きの詳細は[設計仕様](docs/DESIGN.md)を参照してください．
+
+## 出力形式
+
+| 形式 | 動き | 備考 |
+| --- | --- | --- |
+| GLB | 静的・動的 | 自己完結型float32 SH0 GaussianとノードTRSアニメーション |
+| SPZ v4 | 静的のみ | 別途公式エンコーダが必要 |
+
+SPZを利用する場合は固定リビジョンのエンコーダを導入します．C++コンパイラ，CMake，Python開発ヘッダなどが必要になる場合があります．
+
+```bash
+python -m pip install -r requirements-spz.txt
+gaussianart generate --design examples/prism-garden.json --output output/prism-garden.spz
+```
+
+## Python APIへの組み込み
+
+設計データから直接生成：
+
+```python
+from gaussianart import load_design, compile_design, write_glb
+
+scene = compile_design(load_design("examples/celestial-helix.json"))
+write_glb(scene, "art.glb")
+```
+
+LLMを利用する場合：
+
+```python
+from gaussianart import LLMConfig, OpenAIPlanner, plan_design, write_glb
+
+planner = OpenAIPlanner(LLMConfig.from_env())
+result = plan_design("回転する星の王冠", planner, motion="animated")
+write_glb(result.scene, "stars.glb")
+```
+
+## 独立HTTP Generator API
+
+GaussianArtはBearer認証，ジョブキュー，キャンセル，結果取得，SHA-256情報を備えた独立サービスとして起動できます．CLIと同じ生成エンジンを使用します．
+
+```bash
+python -m pip install -e '.[service]'
+# 前述の手順で.envにLLM接続情報を設定する．
+# GS_GENERATOR_KEYが未設定の場合に一度だけ専用キーを生成する．
+printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
+set -a; source .env; set +a
+gaussianart-serve --host 127.0.0.1 --port 8103
+```
+
+別の端末で同じディレクトリに移動し，仮想環境を有効にして実行します．
+
+```bash
+set -a; source .env; set +a
+BASE=http://127.0.0.1:8103
+curl -fsS "$BASE/health"
+curl -fsS "$BASE/v1/models" -H "Authorization: Bearer $GS_GENERATOR_KEY"
+JOB=$(python -c 'import uuid; print(uuid.uuid4())')
+curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
+  --form-string "job_id=$JOB" --form-string 'model=gaussianart-animated' \
+  --form-string 'prompt=光り輝く回転彫刻' --form-string 'quality=standard'
+curl -fsS "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR_KEY"
+# 状態がcompletedになるまで繰り返す．failed/cancelledなら取得しない．
+mkdir -p output
+curl -fsS "$BASE/v1/jobs/$JOB/result" -H "Authorization: Bearer $GS_GENERATOR_KEY" -o output/service-art.glb
+```
+
+動的モデルはGLBを返します．静的モデル`gaussianart-static`はSPZバインディングが導入されている場合のみ公開されます．取得した結果のサイズとSHA-256をジョブ情報と照合してください．ジョブは揮発性で生成ワーカーは1つです．信頼できるネットワーク内での利用を想定し，インターネットへの直接公開は想定していません．
+
+### Docker
+
+CPU用DockerfileとCompose構成を同梱しています．同じ`.env`を利用し，LLM接続先にはコンテナ内から到達できるアドレスを指定します．
+
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose logs -f gaussianart
+```
+
+既定のホスト側バインドは`127.0.0.1:8103`です．起動・運用上の制限・ジョブ操作の詳細は[サービスガイド](docs/SERVICE.md)と[API仕様](docs/GENERATOR-API.md)を参照してください．Docker実動作は未検証です．
+
+## 関連プロジェクト
+
+| プロジェクト | 役割 |
+| --- | --- |
+| [GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet) | Linux・QuestでのGaussian描画・鑑賞 |
+| [GaussianSplat-Server](https://github.com/takago/GaussianSplat-Server) | コンテンツ管理・配信．テキスト・GLB Generator API拡張による連携を想定 |
+
+GaussianArtの生成エンジンは両プロジェクトから独立しています．Serverとの連携には対応する拡張が必要であり，統合動作は未検証です．
+
+## 開発と現在の制限
+
+```bash
+python -m pip install -e '.[service,test]'
+make test PYTHON=python
+make benchmark PYTHON=python
+```
+
+v0.1.0の公開準備では105件の試験が成功し，ネイティブSPZ試験1件がスキップされました．開発中には実LLMによる日本語文字入り作品も生成されています．SPZ実エンコード，Docker実動作，Serverとの統合試験は今後の確認項目です．詳細は[検証記録](docs/VERIFICATION.md)を参照してください．
+
+GaussianArtは抽象芸術や空間文字などの手続き的生成を対象とし，写実的な3D復元を目的とするものではありません．動きはノード単位のTRSであり，Gaussian単位の変形や物理シミュレーションではありません．発光表現は半透明の光輪であり，実際の光源やブルームではありません．文字は簡易配置であり，高度な組版には未対応です．
+
+## 詳細ドキュメント
+
+- [設計仕様](docs/DESIGN.md)
+- [LLM設定・API](docs/LLM.md)
+- [文字生成](docs/TEXT.md)
+- [サービスガイド](docs/SERVICE.md)
+- [Generator API仕様](docs/GENERATOR-API.md)
+- [検証記録](docs/VERIFICATION.md)
+
+## ライセンス
+
+[MIT](LICENSE)．
