@@ -10,6 +10,8 @@ GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔
 
 画像から3D形状を復元したり，ニューラル表現を最適化したりするのではなく，LLMが作品を構造化JSONとして設計し，GaussianArtがCPU上でその設計をGaussian形状とアニメーションに変換します．拡散モデル，学習，3D最適化は不要です．手動設計ではLLMも不要です（外部LLMの推論に必要な計算資源は別です）．
 
+**Generation API（v0.1.4）：** サーバ発行のジョブIDと任意の`Idempotency-Key`に変更しました．`/v1`のパスとプロトコル識別子は維持しますが，v0.1.3以前の要求形式とは非互換です．クライアントの更新が必要です．
+
 **v0.1.3の新機能：** 円周文字を自動配置する6種類の魔法陣，任意のLLM演出，生成済み7作品，一括Plannerへの統一，Generation APIの拡張．
 
 **v0.1.2からの機能：** `.env`の自動読み込みと，`GS_ART_OVERWRITE=1`による出力の上書き設定．CLIで生成する際に`source .env`は不要です．
@@ -150,11 +152,11 @@ gaussianart revise \
 gaussianart generate --design output/stars.glb.design.json --output output/stars-offline.glb
 ```
 
-既定では既存ファイルを保護します．繰り返し同名で生成する場合は`.env`に`GS_ART_OVERWRITE=1`を設定するか，その都度`--force`を指定してください．設計JSON・レポートも更新されます．`--no-overwrite`で設定にかかわらず既存ファイルを保護できます．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
+既定では生成に成功すると既存の通常ファイルを上書きします．設計JSON・レポートも更新されます．`.env`で`GS_ART_OVERWRITE=0`にするか，`--no-overwrite`を指定すると既存出力を保護できます．`--force`は設定に優先します．入力ファイルとシンボリックリンクは保護されます．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
 
 ## 一括設計とストリーミング
 
-作品全体の設計を一度に生成・検証し，設計の検証に失敗した場合だけ回数制限付きで修正を要求します．レイヤごとの分割生成や自動切り替えは行いません．SSEで進捗と計測情報を確認できます．
+作品全体の設計を一度に生成・検証し，設計の検証に失敗した場合だけ回数制限付きで修正を要求します．レイヤごとの分割生成や自動切り替えは行いません．SSEは既定で有効です．非対応のLLM環境では`GS_ART_LLM_STREAM=0`に変更してください．TRACEを有効にすると進捗と計測情報を確認できます．
 
 ```dotenv
 GS_ART_LLM_STREAM=1
@@ -251,10 +253,9 @@ set -a; source .env; set +a
 BASE=http://127.0.0.1:8103
 curl -fsS "$BASE/health"
 curl -fsS "$BASE/v1/models" -H "Authorization: Bearer $GS_GENERATOR_KEY"
-JOB=$(python -c 'import uuid; print(uuid.uuid4())')
-curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
-  --form-string "job_id=$JOB" --form-string 'model=gaussianart-animated' \
-  --form-string 'prompt=光り輝く回転彫刻' --form-string 'quality=standard'
+JOB=$(curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
+  --form-string 'model=gaussianart-animated' \
+  --form-string 'prompt=光り輝く回転彫刻' --form-string 'quality=standard' | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
 curl -fsS "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR_KEY"
 # 状態がcompletedになるまで繰り返す．failed/cancelledなら取得しない．
 mkdir -p output
@@ -311,7 +312,7 @@ GaussianArtは抽象芸術や空間文字などの手続き的生成を対象と
 
 [MIT](LICENSE)．
 
-## パラメトリック魔法陣（v0.1.3 開発版）
+## パラメトリック魔法陣
 
 `circle` は自由生成の `generate` とは別の，文字と構造を確定的に配置するモードです．LLMは不要です．
 
@@ -328,4 +329,4 @@ gaussianart circle --style lotus --text '南無阿弥陀仏' --prompt '黄金と
 
 `--prompt` を指定した場合のみ，既存の `.env` 設定でLLMに配色（3色），静的な光輪の強さ，周期，回転方向，拡大縮小による脈動を問い合わせます．LLMは文字列や幾何学構造を変更できません．不正な応答は既定の試行回数まで再試行し，失敗時は既存作品を保持します．光の強度を時間変化させるアニメーションではありません．
 
-出力は従来と同じGLB（既定は16秒のループ）と `.design.json` / `.report.json` です．静止SPZには `--motion static` が必要です．`--quality high`（既定）または `ultra` を推奨します．`draft` は細部を省略します．通常の設計JSONとして再コンパイルできます．全6種類の生成は `bash tools/circle-examples.sh` で実行できます．上書きは従来どおり `GS_ART_OVERWRITE=1` または `--force` を使用します．Generation APIからも同じ魔法陣を生成できます．
+出力は従来と同じGLB（既定は16秒のループ）と `.design.json` / `.report.json` です．静止SPZには `--motion static` が必要です．`--quality high`（既定）または `ultra` を推奨します．`draft` は細部を省略します．通常の設計JSONとして再コンパイルできます．全6種類の生成は `bash tools/circle-examples.sh` で実行できます．上書きは既定で有効です．保護するには `GS_ART_OVERWRITE=0` または `--no-overwrite` を使用します．Generation APIからも同じ魔法陣を生成できます．

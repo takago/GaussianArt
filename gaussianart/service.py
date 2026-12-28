@@ -54,6 +54,7 @@ class Job:
     result: dict | None = None
     data: bytes | None = field(default=None, repr=False)
     finished: float | None = None
+    idempotency_key: str | None = field(default=None, repr=False)
 
     def parameters(self):
         return (self.model,self.prompt,self.quality,self.seed,
@@ -205,10 +206,9 @@ def _job(values, models, llm_available):
     model=values['model']
     if model not in models: raise ValueError()
     circle=model in CIRCLE_MODELS
-    allowed={'job_id','model','prompt','quality','seed'}
+    allowed={'model','prompt','quality','seed'}
     if circle: allowed |= {'style','text','center_text','repeat'}
     if set(values)-allowed: raise ValueError()
-    id=str(uuid.UUID(values['job_id']))
     prompt=values.get('prompt')
     if circle and prompt=='': prompt=None
     if prompt is None:
@@ -217,7 +217,7 @@ def _job(values, models, llm_available):
     quality=values.get('quality','high' if circle else 'standard')
     if quality not in QUALITY: raise ValueError()
     seed=_decimal(values['seed'],2**63-1) if 'seed' in values else (42 if circle else None)
-    job=Job(id,model,prompt,quality,seed)
+    job=Job(str(uuid.uuid4()),model,prompt,quality,seed)
     if circle:
         job.style=values.get('style','lotus'); job.text=values['text']; job.center_text=values.get('center_text') or None
         if job.style not in STYLES: raise ValueError()
@@ -305,11 +305,15 @@ def create_app(*, token=None, planner=None, ttl=3600, timeout=1800, settings=Non
     @app.get('/health')
     def health(): return {'status':'ok'}
     @app.get('/v1/info')
-    def info(): return {'api':API,'result_ttl_seconds':ttl,'max_pending':MAX_PENDING,'models':[model_info(m, planner is not None) for m in models]}
+    def info(): return {'api':API,'job_id_policy':'server','result_ttl_seconds':ttl,'max_pending':MAX_PENDING,'models':[model_info(m, planner is not None) for m in models]}
     @app.get('/v1/models')
     def list_models(): return {'items':[model_info(m, planner is not None) for m in models]}
     @app.post('/v1/jobs',status_code=202)
     async def submit(request: Request):
+        keys=request.headers.getlist('idempotency-key')
+        if len(keys)>1 or (keys and not (1<=len(keys[0])<=128 and all(33<=ord(c)<=126 and c!=',' for c in keys[0]))):
+            raise HTTPException(422,'Invalid Idempotency-Key')
+        key=keys[0] if keys else None
         content_type=request.headers.get('content-type','').split(';',1)[0].strip().lower()
         if content_type not in ('multipart/form-data','application/x-www-form-urlencoded'):
             raise HTTPException(422,'Expected form fields')
@@ -318,19 +322,23 @@ def create_app(*, token=None, planner=None, ttl=3600, timeout=1800, settings=Non
                 fields=list(form.multi_items())
         except Exception: raise HTTPException(422,'Invalid form') from None
         values=dict(fields)
-        if len(fields)!=len(values) or not {'job_id','model'}<=values.keys() or not all(isinstance(x,str) for x in values.values()):
+        if len(fields)!=len(values) or 'model' not in values or not all(isinstance(x,str) for x in values.values()):
             raise HTTPException(422,'Invalid job fields')
         try: j=_job(values,models,planner is not None)
         except (KeyError,ValueError,UnicodeError,DesignError):
             raise HTTPException(422,'Invalid job parameters') from None
         with queue.cv:
             queue.expire()
-            old=queue.jobs.get(j.id)
-            if old:
-                if old.parameters()!=j.parameters(): raise HTTPException(409,'Conflicting job ID')
-                return old.public()
+            if key is not None:
+                old=next((job for job in queue.jobs.values() if job.idempotency_key==key),None)
+                if old is not None:
+                    if old.parameters()!=j.parameters(): raise HTTPException(409,'Conflicting Idempotency-Key')
+                    return old.public()
             if len(queue.jobs)>=MAX_JOBS or sum(j.status not in TERMINAL for j in queue.jobs.values())>=MAX_PENDING:
                 raise HTTPException(429,'Generator capacity reached')
+            while j.id in queue.jobs:
+                j.id=str(uuid.uuid4())
+            j.idempotency_key=key
             queue.jobs[j.id]=j; queue.cv.notify_all()
             return j.public()
     @app.get('/v1/jobs/{id}')

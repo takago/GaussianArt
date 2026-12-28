@@ -50,7 +50,8 @@ def test_cli(tmp_path):
     # Import the checkout without using its cwd (which may contain a real .env).
     env={**os.environ, "PYTHONPATH":str(ROOT)}
     r=subprocess.run(args,capture_output=True,text=True,cwd=tmp_path,env=env); assert r.returncode==0,r.stderr
-    original=path.read_bytes(); r=subprocess.run(args,capture_output=True,text=True,cwd=tmp_path,env=env); assert r.returncode==2 and path.read_bytes()==original
+    original=path.read_bytes(); r=subprocess.run([*args,'--no-overwrite'],capture_output=True,text=True,cwd=tmp_path,env=env); assert r.returncode==2 and path.read_bytes()==original
+    path.write_bytes(b'old'); r=subprocess.run(args,capture_output=True,text=True,cwd=tmp_path,env=env); assert r.returncode==0 and path.read_bytes()==original
 
 def test_spz_roundtrip_optional(tmp_path):
     if importlib.util.find_spec('spz') is None: pytest.skip('official SPZ binding not installed')

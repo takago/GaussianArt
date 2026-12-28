@@ -44,7 +44,7 @@ def test_theme_bounds(bad):
 
 def test_theme_mock():
     with mock([answer(dict(THEME,text='bad')),answer(THEME)]) as (url,requests):
-        theme,attempts=plan_theme('gold',OpenAIPlanner(LLMConfig(url,'test',response_mode='json_schema')),'lotus')
+        theme,attempts=plan_theme('gold',OpenAIPlanner(LLMConfig(url,'test',response_mode='json_schema',stream=False)),'lotus')
         assert attempts==2 and theme==THEME
         assert requests[0][2]['response_format']['json_schema']['schema']==THEME_SCHEMA
         d=circle_design('lotus','南無阿弥陀仏',theme=theme)
@@ -69,7 +69,7 @@ def test_cli_theme_failure_preserves_output(tmp_path,monkeypatch):
     assert main(args)==0
     before={f:f.read_bytes() for f in tmp_path.iterdir()}
     with mock([answer({})]) as (url,requests):
-        monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_ATTEMPTS','1')
+        monkeypatch.setenv('GS_ART_LLM_STREAM','0'); monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_ATTEMPTS','1')
         assert main(args+['--force','--prompt','gold'])==2
         assert len(requests)==1
     assert before=={f:f.read_bytes() for f in tmp_path.iterdir()}
@@ -78,7 +78,7 @@ def test_cli_theme_failure_preserves_output(tmp_path,monkeypatch):
 def test_cli_theme_success(tmp_path,monkeypatch):
     p=tmp_path/'seal.glb'
     with mock([answer(THEME)]) as (url,requests):
-        monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_API_KEY','secret')
+        monkeypatch.setenv('GS_ART_LLM_STREAM','0'); monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_API_KEY','secret')
         assert main(['circle','--text','南無阿弥陀仏','--prompt','gold','--output',str(p),'--quality','standard'])==0
     r=json.loads(Path(str(p)+'.report.json').read_text()); assert r['theme']==THEME and r['model']=='m' and r['attempts']==1
     assert 'secret' not in Path(str(p)+'.report.json').read_text()

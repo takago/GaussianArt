@@ -1,3 +1,17 @@
+# GaussianArt v0.1.4
+
+- Generation API: service-issued UUIDv4 job IDs; optional Idempotency-Key for bounded retry deduplication.
+- Retain `/v1` endpoints and `gaussiansplat.generator.v1`; remove client-supplied `job_id`. Breaking submission contract change from v0.1.3. Update the catalogue integration before deployment.
+- Enable LLM streaming and CLI output replacement by default. Explicit `GS_ART_LLM_STREAM=0`, `GS_ART_OVERWRITE=0`, and `--no-overwrite` remain supported. Geometry and output protection checks are unchanged.
+
+## Upgrade from v0.1.3
+
+- Update Generation API clients before deployment. Discover `job_id_policy: "server"` in `/v1/info`; submit without `job_id` and store the returned `id`. A retained `Idempotency-Key` deduplicates identical requests, but is not durable across deletion, expiration or service restart.
+- Keep existing `.env` and restart the service. Explicit values override the new defaults; remove old `0` settings or change them to `1` if desired. The LLM response mode and other settings are unchanged.
+- GaussianSplat-Server and other Generation Services are not updated by this release. Update their integrations separately.
+
+See [Generation API](docs/GENERATOR-API.md), [LLM configuration](docs/LLM.md), and [samples](samples/README.md).
+
 # GaussianArt v0.1.3
 
 ## Highlights

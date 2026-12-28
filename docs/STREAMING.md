@@ -13,7 +13,7 @@ GS_ART_LLM_TRACE=1
 # GS_ART_LLM_STREAM_USAGE=1
 ```
 
-`GS_ART_LLM_STREAM=0` is the default, preserving the prior behavior. Both stream flags accept 0/1 or true/false. Stream mode sends `stream:true` and `Accept: text/event-stream`. Usage requests are opt-in (`stream_options: {include_usage:true}`); no automatic fallback or duplicate paid request if the provider rejects an option. Response modes, reasoning effort, TLS verification, token caps, and repair policy remain unchanged.
+`GS_ART_LLM_STREAM=1` is the default. Set `0` for non-streaming providers. Both stream flags accept 0/1 or true/false. Stream mode sends `stream:true` and `Accept: text/event-stream`. Usage requests are opt-in (`stream_options: {include_usage:true}`); no automatic fallback or duplicate paid request if the provider rejects an option. Response modes, reasoning effort, TLS verification, token caps, and repair policy remain unchanged.
 
 ## Progress and reports
 

@@ -165,8 +165,8 @@ def test_service_cancel_while_stream_open():
     with gated_http() as (url,first,gate):
         p=OpenAIPlanner(LLMConfig(url,'m',stream=True))
         with TestClient(create_app(token=TOKEN,planner=p)) as c:
-            f=fields(); assert post(c,f).status_code==202 and first.wait(2)
-            path='/v1/jobs/'+f['job_id']
+            f=fields(); r=post(c,f); assert r.status_code==202; job_id=r.json()['id']; assert first.wait(2)
+            path='/v1/jobs/'+job_id
             assert c.post(path+'/cancel',json={},headers=AUTH).json()['status']=='cancelled'
             gate.set()
             # The server is still holding the stream open; worker can exit after next line.
@@ -185,3 +185,22 @@ def test_stream_wire_limit(monkeypatch):
     Response.headers['Content-Type']='text/event-stream'
     with pytest.raises(PlannerError,match='limit'):
         read_completion(Response(b':'+b'x'*80+b'\n'),start=perf_counter(),metrics={})
+
+
+def test_default_stream_and_explicit_disable(tmp_path, monkeypatch):
+    assert LLMConfig('http://localhost:1/v1','m').stream is True
+    with mock([reply(stream(ANIMATED,usage=False))]) as (url,req):
+        monkeypatch.setenv('GS_ART_LLM_BASE_URL',url)
+        monkeypatch.setenv('GS_ART_LLM_MODEL','m')
+        assert LLMConfig.from_env().stream is True
+        assert main(['generate','--prompt','art','--output',str(tmp_path/'default.glb')])==0
+        assert req[0][2]['stream'] is True
+        from fastapi.testclient import TestClient
+        from gaussianart.service import create_app
+        from test_service import TOKEN, fields, post, poll
+        with TestClient(create_app(token=TOKEN)) as client:
+            response=post(client,fields()); assert response.status_code==202
+            assert poll(client,response.json()['id'])['status']=='completed'
+        assert req[1][2]['stream'] is True
+        (tmp_path/'.env').write_text('GS_ART_LLM_STREAM=0\n')
+        assert LLMConfig.from_env().stream is False

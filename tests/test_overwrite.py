@@ -19,8 +19,8 @@ def test_offline_overwrite_and_precedence():
     args=['generate','--design','design.json','--output','art.glb']
     assert main(args)==0
     Path('art.glb').write_bytes(b'old')
-    assert main(args)==2
-    assert Path('art.glb').read_bytes()==b'old'
+    assert main(args)==0
+    assert Path('art.glb').read_bytes()[:4]==b'glTF'
     configure('1')
     assert main([*args,'--no-overwrite'])==2
     assert main(args)==0
@@ -58,7 +58,7 @@ def test_llm_overwrite_and_failed_generation_preserves_outputs():
     revised=deepcopy(STATIC); revised['title']='New title'
     revised['layers'][0]['style']['color']='#abcdef'
     with mock([answer(STATIC),answer(revised),answer('{}')]) as (url,requests):
-        Path('.env').write_text(f'GS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL=m\nGS_ART_LLM_ATTEMPTS=1\nGS_ART_OVERWRITE=1\n')
+        Path('.env').write_text(f'GS_ART_LLM_STREAM=0\nGS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL=m\nGS_ART_LLM_ATTEMPTS=1\nGS_ART_OVERWRITE=1\n')
         args=['generate','--prompt','first','--output','art.glb']
         paths=[Path('art.glb'+suffix) for suffix in ('','.design.json','.report.json')]
         assert main(args)==0

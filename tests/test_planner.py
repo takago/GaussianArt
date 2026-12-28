@@ -38,7 +38,7 @@ def mock(responses):
 @pytest.mark.parametrize('mode',['json_object','prompt','json_schema'])
 def test_modes(mode):
     with mock([answer(ANIMATED)]) as (url,requests):
-        config=LLMConfig(url,'test-model','secret',response_mode=mode)
+        config=LLMConfig(url,'test-model','secret',response_mode=mode,stream=False)
         result=plan_design('青い光',OpenAIPlanner(config),motion='animated')
         assert result.scene.animated and result.attempts==1
         path,key,body=requests[0]; assert path=='/v1/chat/completions' and key=='Bearer secret'
@@ -54,7 +54,7 @@ def test_repair_and_revision():
     invalid=deepcopy(STATIC); invalid['layers'][0]['style']['unknown']=True
     revised=deepcopy(STATIC); revised['title']='Revised'; revised['layers'][0]['style']['color']='#123456'
     with mock([answer(invalid),answer(revised)]) as (url,requests):
-        r=plan_design('色を変えて',OpenAIPlanner(LLMConfig(url,'m',reasoning_effort='low',max_tokens=4096,token_field='max_completion_tokens')),previous=STATIC,motion='static')
+        r=plan_design('色を変えて',OpenAIPlanner(LLMConfig(url,'m',reasoning_effort='low',max_tokens=4096,token_field='max_completion_tokens',stream=False)),previous=STATIC,motion='static')
         assert r.attempts==2 and r.design==revised and STATIC['title']!='Revised'
         body=requests[1][2]; assert len(body['messages'])==3 and 'failed validation' in body['messages'][2]['content']
         assert json.loads(body['messages'][1]['content'])['previous_design']==STATIC
@@ -64,7 +64,7 @@ def test_repair_and_revision():
 def test_budget_and_motion_repair():
     big=deepcopy(STATIC); big['layers']=[{'id':'too_big','geometry':{'type':'sphere','radius':1,'count':50000},'style':{'color':'#ffffff'}}]
     with mock([answer(big),answer(ANIMATED),answer(STATIC)]) as (url,requests):
-        r=plan_design('静止した作品',OpenAIPlanner(LLMConfig(url,'m')),output_format='spz')
+        r=plan_design('静止した作品',OpenAIPlanner(LLMConfig(url,'m',stream=False)),output_format='spz')
         assert r.attempts==3 and not r.scene.animated
         assert 'budget exceeded' in requests[1][2]['messages'][-1]['content']
         assert 'static output' in requests[2][2]['messages'][-1]['content']
@@ -73,37 +73,37 @@ def test_budget_and_motion_repair():
 def test_invalid_bounded(bad):
     with mock([answer(bad)]) as (url,requests):
         with pytest.raises(PlannerError,match='after 2 attempts'):
-            plan_design('test',OpenAIPlanner(LLMConfig(url,'m',attempts=2)))
+            plan_design('test',OpenAIPlanner(LLMConfig(url,'m',attempts=2,stream=False)))
         assert len(requests)==2
 
 @pytest.mark.parametrize('response,match',[(answer(STATIC,'length'),'truncated'),({'choices':[]},'invalid OpenAI'),({'choices':[{'message':{'refusal':'no'}}]},'refused'),((401,b'super-secret',{}),'HTTP 401'),((200,b'x'*(MAX_RESPONSE+1),{}),'exceeds 1 MiB'),((302,b'',{'Location':'http://127.0.0.1:9/steal'}),'HTTP 302')])
 def test_transport_errors(response,match):
     with mock([response]) as (url,requests):
-        with pytest.raises(PlannerError,match=match) as e: plan_design('test',OpenAIPlanner(LLMConfig(url,'m','super-secret')))
+        with pytest.raises(PlannerError,match=match) as e: plan_design('test',OpenAIPlanner(LLMConfig(url,'m','super-secret',stream=False)))
         assert len(requests)==1 and 'super-secret' not in str(e.value)
 
 @pytest.mark.parametrize('url',['ftp://localhost/v1','http://example.com/v1','https://user:pass@localhost/v1','https://localhost/v1?key=x','https://localhost/v1#x','https://localhost:99999/v1'])
 def test_bad_url(url):
-    with pytest.raises(PlannerError): LLMConfig(url,'m')
+    with pytest.raises(PlannerError): LLMConfig(url,'m',stream=False)
 
 
 def test_config():
     c=LLMConfig.from_env({'GS_ART_LLM_BASE_URL':'http://192.0.2.1/v1','GS_ART_LLM_MODEL':'m','GS_ART_LLM_ALLOW_HTTP':'1'})
     assert c.allow_http and c.endpoint.endswith('/v1/chat/completions')
     with pytest.raises(PlannerError): LLMConfig.from_env({'GS_ART_LLM_ATTEMPTS':'999'})
-    with pytest.raises(PlannerError): LLMConfig('https://localhost/v1','m',api_key='abc\nxyz')
+    with pytest.raises(PlannerError): LLMConfig('https://localhost/v1','m',api_key='abc\nxyz',stream=False)
 
 
 def test_cli_llm(tmp_path,monkeypatch,capsys):
     p=tmp_path/'art.glb'; next_p=tmp_path/'revised.glb'; prompt=tmp_path/'request.txt'; prompt.write_text('光の彫刻',encoding='utf-8')
     with mock([answer(STATIC),answer(ANIMATED)]) as (url,requests):
-        monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_API_KEY','super-secret')
+        monkeypatch.setenv('GS_ART_LLM_STREAM','0'); monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_API_KEY','super-secret')
         args=['generate','--prompt-file',str(prompt),'--output',str(p)]
         assert main(args)==0
         design=Path(str(p)+'.design.json'); report=Path(str(p)+'.report.json')
         assert p.read_bytes()[:4]==b'glTF' and load_design(design)==STATIC
         meta=json.loads(report.read_text()); assert meta['prompt']=='光の彫刻' and meta['attempts']==1 and 'super-secret' not in report.read_text()
-        assert main(args)==2 and len(requests)==1
+        assert main([*args,'--no-overwrite'])==2 and len(requests)==1
         assert main(['revise','--design',str(design),'--prompt','動かす','--motion','animated','--output',str(next_p)])==0
         assert load_design(Path(str(next_p)+'.design.json'))==ANIMATED and load_design(design)==STATIC
         assert len(requests)==2
@@ -113,14 +113,14 @@ def test_cli_llm(tmp_path,monkeypatch,capsys):
 def test_cli_failure_no_art(tmp_path,monkeypatch):
     p=tmp_path/'fail.glb'
     with mock([answer('{}')]) as (url,requests):
-        monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_ATTEMPTS','1')
+        monkeypatch.setenv('GS_ART_LLM_STREAM','0'); monkeypatch.setenv('GS_ART_LLM_BASE_URL',url); monkeypatch.setenv('GS_ART_LLM_MODEL','m'); monkeypatch.setenv('GS_ART_LLM_ATTEMPTS','1')
         assert main(['generate','--prompt','test','--output',str(p)])==2
         assert not list(tmp_path.iterdir())
 
 
 def test_no_network_on_bad_prompt():
     with mock([answer(STATIC)]) as (url,requests):
-        planner=OpenAIPlanner(LLMConfig(url,'m'))
+        planner=OpenAIPlanner(LLMConfig(url,'m',stream=False))
         for prompt in ('','x'*16385):
             with pytest.raises(DesignError): plan_design(prompt,planner)
         with pytest.raises(DesignError): plan_design('test',planner,output_format='spz',motion='animated')
@@ -132,7 +132,7 @@ def test_legacy_modes_use_whole_design(legacy):
     with mock([answer(ANIMATED)]) as (url,requests):
         with pytest.warns(FutureWarning,match='using direct'):
             config=LLMConfig.from_env({'GS_ART_LLM_BASE_URL':url,'GS_ART_LLM_MODEL':'m',
-                                       'GS_ART_LLM_PLANNING_MODE':legacy})
+                                       'GS_ART_LLM_STREAM':'0','GS_ART_LLM_PLANNING_MODE':legacy})
         assert config.planning_mode=='direct'
         result=plan_design('art',OpenAIPlanner(config),motion='animated')
         assert result.design==ANIMATED and result.planning_mode=='direct' and len(requests)==1
@@ -143,7 +143,7 @@ def test_legacy_modes_use_whole_design(legacy):
 def test_legacy_modes_no_fallback(legacy):
     with mock([answer('{}')]) as (url,requests):
         with pytest.warns(FutureWarning,match='using direct'):
-            config=LLMConfig(url,'m',planning_mode=legacy,attempts=2)
+            config=LLMConfig(url,'m',planning_mode=legacy,attempts=2,stream=False)
         with pytest.raises(PlannerError,match='after 2 attempts'):
             plan_design('art',OpenAIPlanner(config))
         assert len(requests)==2
@@ -151,7 +151,7 @@ def test_legacy_modes_no_fallback(legacy):
 
 def test_legacy_dotenv_and_cli(tmp_path,capsys):
     with mock([answer(ANIMATED)]) as (url,requests):
-        (tmp_path/'.env').write_text(f'GS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL=m\nGS_ART_LLM_PLANNING_MODE=staged\n')
+        (tmp_path/'.env').write_text(f'GS_ART_LLM_STREAM=0\nGS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL=m\nGS_ART_LLM_PLANNING_MODE=staged\n')
         with pytest.warns(FutureWarning,match='using direct'):
             assert main(['generate','--prompt','art','--motion','animated','--output','art.glb'])==0
         report=json.loads((tmp_path/'art.glb.report.json').read_text())
@@ -166,7 +166,7 @@ def test_direct_japanese_text_and_trace(capsys):
     design['layers']=[{'id':'letter','geometry':{'type':'text','text':'南無阿弥陀仏','size':.3,'count':1200},'style':{'color':'#ffcc33'}}]
     bad=deepcopy(design); del bad['layers'][0]['geometry']['type']
     with mock([answer(bad),answer(design)]) as (url,requests):
-        result=plan_design('南無阿弥陀仏',OpenAIPlanner(LLMConfig(url,'m',trace=True)))
+        result=plan_design('南無阿弥陀仏',OpenAIPlanner(LLMConfig(url,'m',trace=True,stream=False)))
         assert result.design==design and result.attempts==2
         assert result.scene.count==1200 and len(requests)==2
         out=capsys.readouterr().err
@@ -175,7 +175,7 @@ def test_direct_japanese_text_and_trace(capsys):
 
 def test_invalid_legacy_mode():
     with pytest.raises(PlannerError,match='planning mode'):
-        LLMConfig('http://localhost:1/v1','m',planning_mode='unknown')
+        LLMConfig('http://localhost:1/v1','m',planning_mode='unknown',stream=False)
 
 
 def test_legacy_service_whole_design():
@@ -184,9 +184,9 @@ def test_legacy_service_whole_design():
     from test_service import TOKEN, AUTH, fields, post, poll
     with mock([answer(ANIMATED)]) as (url,requests):
         with pytest.warns(FutureWarning,match='using direct'):
-            planner=OpenAIPlanner(LLMConfig(url,'m',planning_mode='auto'))
+            planner=OpenAIPlanner(LLMConfig(url,'m',planning_mode='auto',stream=False))
         with TestClient(create_app(token=TOKEN,planner=planner)) as c:
-            f=fields(); assert post(c,f).status_code==202
-            result=poll(c,f['job_id']); assert result['status']=='completed',result
-            assert c.get('/v1/jobs/'+f['job_id']+'/result',headers=AUTH).content[:4]==b'glTF'
+            f=fields(); r=post(c,f); assert r.status_code==202; job_id=r.json()['id']
+            result=poll(c,job_id); assert result['status']=='completed',result
+            assert c.get('/v1/jobs/'+job_id+'/result',headers=AUTH).content[:4]==b'glTF'
         assert len(requests)==1

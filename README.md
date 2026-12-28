@@ -10,6 +10,8 @@ GaussianArt is an open-source **LLM-driven procedural 3D Gaussian Splatting engi
 
 Instead of reconstructing a scene from images or optimizing a neural 3D representation, GaussianArt lets an LLM design an artwork as structured JSON and compiles that design into Gaussian geometry and animation on the CPU. No diffusion model, training or 3D optimization is required. An external LLM is optional for manual design and may have its own compute requirements.
 
+**Generation API (v0.1.4):** server-issued job IDs and optional `Idempotency-Key`. The `/v1` paths and protocol identifier are retained, but the submission contract is incompatible with v0.1.3; update clients before upgrading.
+
 **New in v0.1.3:** six parametric magic circles with fitted text and optional LLM themes, seven ready-to-view samples, a simplified direct planner and an extended Generation API.
 
 **Also available since v0.1.2:** automatic `.env` loading and optional output replacement with `GS_ART_OVERWRITE=1`. No shell sourcing is needed for CLI generation.
@@ -150,11 +152,11 @@ Alternatively edit the design JSON yourself and regenerate without an LLM:
 gaussianart generate --design output/stars.glb.design.json --output output/stars-offline.glb
 ```
 
-By default existing outputs are protected. Set `GS_ART_OVERWRITE=1` in `.env` for repeated generation to the same filename (including design and report sidecars), or pass `--force` once. Use `--no-overwrite` to protect existing files even when overwrite is enabled. Review prompts and sidecars before sharing them.
+By default successful CLI generation replaces existing regular output files (including design and report sidecars). Set `GS_ART_OVERWRITE=0` in `.env` or pass `--no-overwrite` to protect existing outputs. `--force` overrides the setting. Input files and symlinks remain protected. Review prompts and sidecars before sharing them.
 
 ## Whole-design planning and streaming
 
-The planner generates and validates a complete design in one request per attempt. Rejected design content gets a bounded repair request; no per-layer generation or fallback. Enable SSE for progress and timing diagnostics:
+The planner generates and validates a complete design in one request per attempt. Rejected design content gets a bounded repair request; no per-layer generation or fallback. SSE is enabled by default; set `GS_ART_LLM_STREAM=0` if the provider does not support it. Enable trace for progress and timing diagnostics:
 
 ```dotenv
 GS_ART_LLM_STREAM=1
@@ -251,10 +253,9 @@ set -a; source .env; set +a
 BASE=http://127.0.0.1:8103
 curl -fsS "$BASE/health"
 curl -fsS "$BASE/v1/models" -H "Authorization: Bearer $GS_GENERATOR_KEY"
-JOB=$(python -c 'import uuid; print(uuid.uuid4())')
-curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
-  --form-string "job_id=$JOB" --form-string 'model=gaussianart-animated' \
-  --form-string 'prompt=A luminous rotating sculpture' --form-string 'quality=standard'
+JOB=$(curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
+  --form-string 'model=gaussianart-animated' \
+  --form-string 'prompt=A luminous rotating sculpture' --form-string 'quality=standard' | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
 curl -fsS "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR_KEY"
 # Repeat the status request until completed. Do not download failed/cancelled jobs.
 mkdir -p output
@@ -311,7 +312,7 @@ GaussianArt targets procedural abstract art and spatial lettering, not photoreal
 
 [MIT](LICENSE).
 
-## Parametric magic circles (v0.1.3 development preview)
+## Parametric magic circles
 
 `circle` is a deterministic alternative to freeform `generate`. No LLM is needed:
 

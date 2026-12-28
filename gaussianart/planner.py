@@ -42,7 +42,7 @@ class LLMConfig:
     token_field: str = 'max_tokens'
     planning_mode: str = 'direct'
     trace: bool = False
-    stream: bool = False
+    stream: bool = True
     stream_usage: bool = False
 
     def __post_init__(self):
@@ -93,7 +93,7 @@ class LLMConfig:
         try:
             allow=e.get('GS_ART_LLM_ALLOW_HTTP','0')
             trace=e.get('GS_ART_LLM_TRACE','0')
-            stream=e.get('GS_ART_LLM_STREAM','0').lower()
+            stream=e.get('GS_ART_LLM_STREAM','1').lower()
             stream_usage=e.get('GS_ART_LLM_STREAM_USAGE','0').lower()
             if allow not in ('0','1') or trace not in ('0','1') or any(v not in ('0','1','true','false') for v in (stream,stream_usage)): raise ValueError()
             return cls(base_url=e.get('GS_ART_LLM_BASE_URL',''),model=e.get('GS_ART_LLM_MODEL',''),

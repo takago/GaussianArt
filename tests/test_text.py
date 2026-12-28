@@ -106,7 +106,7 @@ def test_planner_http_text():
     from test_planner import mock, answer
     d=design('光',font='sans_jp',count=2000)
     with mock([answer(d)]) as (url,requests):
-        r=plan_design('光の文字',OpenAIPlanner(LLMConfig(url,'mock',response_mode='prompt')))
+        r=plan_design('光の文字',OpenAIPlanner(LLMConfig(url,'mock',response_mode='prompt',stream=False)))
         assert r.scene.count==2000 and r.design['layers'][0]['geometry']['text']=='光'
         system=requests[0][2]['messages'][0]['content']; assert 'available_fonts' in system and 'literal lettering' in system
 
@@ -118,7 +118,7 @@ def test_service_text():
     from test_service import Planner,TOKEN,AUTH,fields,post,poll
     d=design('光',font='sans_jp',count=1200); d['duration']=4; d['layers'][0]['animation']=[{'type':'spin','turns':1}]
     with TestClient(create_app(token=TOKEN,planner=Planner(d))) as c:
-        f=fields(); assert post(c,f).status_code==202
-        s=poll(c,f['job_id']); assert s['status']=='completed',s
-        raw=c.get('/v1/jobs/'+f['job_id']+'/result',headers=AUTH).content
+        f=fields(); r=post(c,f); assert r.status_code==202; job_id=r.json()['id']
+        s=poll(c,job_id); assert s['status']=='completed',s
+        raw=c.get('/v1/jobs/'+job_id+'/result',headers=AUTH).content
         assert raw[:4]==b'glTF'

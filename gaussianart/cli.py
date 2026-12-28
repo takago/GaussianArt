@@ -143,7 +143,7 @@ def main(argv=None):
         if args.command in ('generate','revise','circle'):
             args.settings=read_settings(env_file=args.env_file,no_env_file=args.no_env_file)
             if args.force is None:
-                value=args.settings.get('GS_ART_OVERWRITE','0').strip().lower()
+                value=args.settings.get('GS_ART_OVERWRITE','1').strip().lower()
                 if value not in ('0','1','true','false','yes','no','on','off'):
                     raise DesignError('GS_ART_OVERWRITE must be 0 or 1 (or a boolean)')
                 args.force=value in ('1','true','yes','on')

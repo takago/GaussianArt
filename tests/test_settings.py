@@ -101,7 +101,7 @@ def test_cli_real_mock_http_reloads_file(monkeypatch):
     monkeypatch.setenv('GS_ART_LLM_BASE_URL','http://localhost:1/v1')
     with mock([answer(STATIC)]) as (url, requests):
         for i, model in enumerate(('first','second')):
-            Path('.env').write_text(f'GS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL={model}\nGS_ART_LLM_API_KEY=mock-key\n')
+            Path('.env').write_text(f'GS_ART_LLM_STREAM=0\nGS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL={model}\nGS_ART_LLM_API_KEY=mock-key\n')
             assert cli.main(['generate','--prompt','art','--output',f'art{i}.glb'])==0
         assert [r[2]['model'] for r in requests]==['first','second']
         assert all(r[1]=='Bearer mock-key' for r in requests)
