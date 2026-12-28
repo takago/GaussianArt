@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -46,8 +47,10 @@ def test_glb_roundtrip(path,tmp_path):
 
 def test_cli(tmp_path):
     path=tmp_path/'test.glb'; args=[sys.executable,'-m','gaussianart','generate','--design',str(ROOT/'examples/prism-garden.json'),'--output',str(path)]
-    r=subprocess.run(args,capture_output=True,text=True,cwd=ROOT); assert r.returncode==0,r.stderr
-    original=path.read_bytes(); r=subprocess.run(args,capture_output=True,text=True,cwd=ROOT); assert r.returncode==2 and path.read_bytes()==original
+    # Import the checkout without using its cwd (which may contain a real .env).
+    env={**os.environ, "PYTHONPATH":str(ROOT)}
+    r=subprocess.run(args,capture_output=True,text=True,cwd=tmp_path,env=env); assert r.returncode==0,r.stderr
+    original=path.read_bytes(); r=subprocess.run(args,capture_output=True,text=True,cwd=tmp_path,env=env); assert r.returncode==2 and path.read_bytes()==original
 
 def test_spz_roundtrip_optional(tmp_path):
     if importlib.util.find_spec('spz') is None: pytest.skip('official SPZ binding not installed')
