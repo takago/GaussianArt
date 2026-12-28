@@ -1,4 +1,4 @@
-# GaussianArt Generation API (v0.1.4)
+# GaussianArt Generation API (v0.1.5)
 
 The `/v1` endpoints and protocol identifier `gaussiansplat.generator.v1` are retained during development. The submission contract is intentionally incompatible with v0.1.3 and earlier: the service issues job IDs and rejects client-supplied `job_id`. Existing GaussianSplat-Server integrations need an update. During migration, existing image generators retain their previous submission contract; the protocol identifier alone cannot distinguish the contracts. See the [Server contract](https://github.com/takago/GaussianSplat-Server/blob/main/docs/GENERATOR-API.md). GaussianArt Generation Service is a standalone generation backend, not a catalogue or WebUI.
 

@@ -1,5 +1,5 @@
 {
-  "generator": "0.1.4",
+  "generator": "0.1.5",
   "quality": "standard",
   "items": [
     {
@@ -13,7 +13,7 @@
       "files": {
         "lotus.glb": {
           "bytes": 1434768,
-          "sha256": "6d23999ddc866dba18861f4eb9093b2e747e68db5ddcb2e4ebe4972ffb4b4598"
+          "sha256": "df6b570cd79f0cf503938bba0faa07182954fa16ec837a8ee810d1953108f120"
         },
         "lotus.design.json": {
           "bytes": 7818,
@@ -32,7 +32,7 @@
       "files": {
         "summoning.glb": {
           "bytes": 1436080,
-          "sha256": "2fe25de75a47361f17ca80a9a7690c9341f46971e87e2768d48c23f3d8750b2e"
+          "sha256": "014a0e9d2be537379938c1fee3d4c9057aa298058a1d9b2026c25398f5b3d441"
         },
         "summoning.design.json": {
           "bytes": 8666,
@@ -51,7 +51,7 @@
       "files": {
         "celestial.glb": {
           "bytes": 1442544,
-          "sha256": "706a0985a6f65be8dbd45fde380d4c458f81de44716c707ff54a6a953db7aa25"
+          "sha256": "28df165f8bfb38e48490f8d05a6f04208e42c8235e1e3d2a778b8b667a699e0c"
         },
         "celestial.design.json": {
           "bytes": 10902,
@@ -70,7 +70,7 @@
       "files": {
         "oriental.glb": {
           "bytes": 1427676,
-          "sha256": "5a4424521e81defe5559e7a39745469d113219cdef74c4972414ff127561b9ac"
+          "sha256": "be26c6a97c4dececc5ff601a228d1d52ff0ebc523348470d729488ca79c9fa2b"
         },
         "oriental.design.json": {
           "bytes": 26008,
@@ -89,7 +89,7 @@
       "files": {
         "cyber.glb": {
           "bytes": 1417360,
-          "sha256": "09966228bf1ae5edd0ce6370e932c29bddcca953c257c0059bad477bc85ea0f3"
+          "sha256": "a63bd4cbff21c4897d120ab20d10b6589f98867bcab3ec86163fe57ada036524"
         },
         "cyber.design.json": {
           "bytes": 7992,
@@ -108,7 +108,7 @@
       "files": {
         "alchemy.glb": {
           "bytes": 1437476,
-          "sha256": "bc44ed9410aa018aac1631df23e5c26273222add78fbd2247ab5ef2eff51bb5a"
+          "sha256": "ae1844f0a50d39371d9a8c0dd213d78767a48e363869bd9ff9df6b011ecb92a2"
         },
         "alchemy.design.json": {
           "bytes": 9662,
@@ -127,7 +127,7 @@
       "files": {
         "lab-logo.glb": {
           "bytes": 1443780,
-          "sha256": "eda01f027eca3a62b6e981ec5f3129df78b7219ec5d23648916e0761f79df214"
+          "sha256": "b1347eb534b922475848de1fc675dcb0c7c140553449336baa700cbb1085ba46"
         },
         "lab-logo.design.json": {
           "bytes": 11165,

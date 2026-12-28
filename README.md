@@ -10,6 +10,8 @@ GaussianArt is an open-source **LLM-driven procedural 3D Gaussian Splatting engi
 
 Instead of reconstructing a scene from images or optimizing a neural 3D representation, GaussianArt lets an LLM design an artwork as structured JSON and compiles that design into Gaussian geometry and animation on the CPU. No diffusion model, training or 3D optimization is required. An external LLM is optional for manual design and may have its own compute requirements.
 
+**Docker (v0.1.5):** Compose uses the Linux host CA bundle by default, with TLS and hostname verification enabled. See [service configuration](docs/SERVICE.md).
+
 **Generation API (v0.1.4):** server-issued job IDs and optional `Idempotency-Key`. The `/v1` paths and protocol identifier are retained, but the submission contract is incompatible with v0.1.3; update clients before upgrading.
 
 **New in v0.1.3:** six parametric magic circles with fitted text and optional LLM themes, seven ready-to-view samples, a simplified direct planner and an extended Generation API.
@@ -268,7 +270,7 @@ The service also exposes `gaussianart-circle-animated` and, with SPZ installed, 
 
 ### Docker
 
-A CPU Dockerfile and Compose recipe are included. Configure the same `.env`, using an LLM address reachable from inside the container (not the host's loopback address).
+A CPU Dockerfile and Compose recipe are included. Configure the same `.env`, using an LLM address reachable from inside the container (not the host's loopback address). Compose mounts the Linux host's system CA bundle read-only by default (Debian/Ubuntu/Mint: `/etc/ssl/certs/ca-certificates.crt`), and selects it using `SSL_CERT_FILE`. No extra `.env` setting is needed. Leave `GS_ART_LLM_CA_FILE` unset/empty to use this trust; an explicit custom CA file still takes precedence. Set `GS_ART_HOST_CA_FILE` only if the host bundle is elsewhere. TLS certificate and hostname checks remain enabled. Recreate the container after changing the host bundle or configuration: `docker compose up -d --force-recreate` (in-memory jobs are lost).
 
 ```bash
 docker compose config --quiet

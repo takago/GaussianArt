@@ -2,6 +2,16 @@ services:
   gaussianart:
     build: .
     env_file: .env
+    # Trust the Linux host's public CA bundle (including installed private CAs).
+    environment:
+      SSL_CERT_FILE: /etc/ssl/certs/host-ca-certificates.crt
+    volumes:
+      - type: bind
+        source: "${GS_ART_HOST_CA_FILE:-/etc/ssl/certs/ca-certificates.crt}"
+        target: /etc/ssl/certs/host-ca-certificates.crt
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       - "${GS_ART_BIND:-127.0.0.1}:${GS_ART_PORT:-8103}:8103"
     read_only: true

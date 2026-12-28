@@ -1,3 +1,12 @@
+# GaussianArt v0.1.5
+
+- Docker Compose uses the Linux host system CA bundle through a read-only bind mount and `SSL_CERT_FILE`. TLS certificate and hostname verification remain enabled.
+- Default host bundle: `/etc/ssl/certs/ca-certificates.crt`; override with `GS_ART_HOST_CA_FILE` if required. Explicit `GS_ART_LLM_CA_FILE` still takes precedence and must be readable inside the container.
+- Keep the existing `.env`; rebuild and recreate the container when upgrading. Existing in-memory jobs are lost on recreation. No Generation API or geometry changes.
+- Update the packaged sample generator metadata and checksums; sample geometry and design JSON are unchanged.
+
+See [service configuration](docs/SERVICE.md) and [LLM configuration](docs/LLM.md).
+
 # GaussianArt v0.1.4
 
 - Generation API: service-issued UUIDv4 job IDs; optional Idempotency-Key for bounded retry deduplication.

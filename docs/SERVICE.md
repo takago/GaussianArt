@@ -30,13 +30,15 @@ gaussianart-serve --host 127.0.0.1 --port 8103
 
 ## Docker（未ビルド・未稼働のレシピ）
 
-同じ`.env`を用います．Dockerコンテナから到達できるLLM URLに設定してください．コンテナ内のlocalhostはホストではありません．CAファイルを使う場合はコンテナ内のパスに読み取り専用でマウントしてください．HTTPの使用は閉域開発環境に限り明示設定してください．
+同じ`.env`を用います．Dockerコンテナから到達できるLLM URLに設定してください．コンテナ内のlocalhostはホストではありません．ComposeはLinuxホストのシステムCAバンドルを既定で読み取り専用マウントし，コンテナ内の`SSL_CERT_FILE`から参照します．Debian/Ubuntu/Mintの既定パスは`/etc/ssl/certs/ca-certificates.crt`です．学内CA等はホストで信頼済みとして登録してください．別のホストパスの場合は`.env`の`GS_ART_HOST_CA_FILE`を指定します（例：`/etc/pki/tls/certs/ca-bundle.crt`）．ファイルはコンテナの非rootユーザが読める必要があります．存在しないパスはディレクトリとして作成せず起動エラーになります．`GS_ART_LLM_CA_FILE`が未設定または空欄ならシステムCAを使用し，明示指定すると従来通りコンテナ内の独自CAファイルを優先します．独自CAは別途読み取り専用でマウントしてください．証明書検証とホスト名検証は有効です．HTTPの使用は閉域開発環境に限り明示設定してください．
 
 ```sh
 docker compose config --quiet
 docker compose up -d --build
 docker compose logs -f gaussianart
 ```
+
+ホストCAの更新（バンドルの置換を含む）や`.env`の変更後は`docker compose up -d --force-recreate`で再作成してください．イメージの再ビルドは不要ですが，保持中のジョブは失われます．Dockerfile単体で起動する場合はホストCAのマウントと`SSL_CERT_FILE`の設定を自分で行います．
 
 既定のホスト側バインドは127.0.0.1:8103．別コンテナや別ホストから利用する場合は適切な閉域ネットワークとTLS終端・ファイアウォールを構成してください．Serverの署名鍵・APIキー・データボリュームをマウントしません．公式SPZバインディングを含むCPUイメージをビルドする設計ですが，実際のビルドは未確認です．`docker compose stop`で停止します．
 

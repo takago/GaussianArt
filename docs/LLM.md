@@ -4,7 +4,7 @@ The independent Core still accepts local design JSON without network access. The
 
 ## Configuration
 
-Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit model and endpoint, and run the CLI directly. Each LLM CLI invocation and default `LLMConfig.from_env()` reads only the current directory’s `.env`, with defined project keys overriding inherited environment variables (missing keys fall back to the environment). Use `--env-file PATH` or `--no-env-file` on the CLI to select a different file or bypass it. Explicit `LLMConfig.from_env(mapping)` uses only that mapping. The service reads one snapshot at startup; restart after changes. Values are parsed as data without shell execution or interpolation. Never commit keys. Local services that do not require a key may leave it empty. Remote HTTP requires `GS_ART_LLM_ALLOW_HTTP=1` and is only for an isolated development network. HTTPS verifies certificates; a private CA may be specified with `GS_ART_LLM_CA_FILE`. No automatic redirects or environment proxy usage. No arbitrary endpoint supplied by a model.
+Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit model and endpoint, and run the CLI directly. Each LLM CLI invocation and default `LLMConfig.from_env()` reads only the current directory’s `.env`, with defined project keys overriding inherited environment variables (missing keys fall back to the environment). Use `--env-file PATH` or `--no-env-file` on the CLI to select a different file or bypass it. Explicit `LLMConfig.from_env(mapping)` uses only that mapping. The service reads one snapshot at startup; restart after changes. Values are parsed as data without shell execution or interpolation. Never commit keys. Local services that do not require a key may leave it empty. Remote HTTP requires `GS_ART_LLM_ALLOW_HTTP=1` and is only for an isolated development network. HTTPS verifies certificates and hostnames using Python/OpenSSL system trust by default. Compose selects the read-only host CA bundle through `SSL_CERT_FILE` (host source defaults to `/etc/ssl/certs/ca-certificates.crt`; override with `GS_ART_HOST_CA_FILE`). An explicit `GS_ART_LLM_CA_FILE` takes precedence and must point to a readable file inside the runtime. Leave it unset/empty to use system trust. Recreate the container after host CA updates or Compose configuration changes. No automatic redirects or environment proxy usage. No arbitrary endpoint supplied by a model.
 
 | Environment variable | Default / behavior |
 | --- | --- |
@@ -16,7 +16,8 @@ Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit mod
 | GS_ART_LLM_TIMEOUT | 180 seconds, 1–900, socket timeout per request (not a wall-clock job deadline) |
 | GS_ART_LLM_ATTEMPTS | 3, 1–4 total requests for design validation failures |
 | GS_ART_LLM_ALLOW_HTTP | 0, 1 explicitly allows remote plain HTTP |
-| GS_ART_LLM_CA_FILE | optional custom TLS CA file |
+| GS_ART_LLM_CA_FILE | unset/empty: system trust; optional explicit custom TLS CA file |
+| GS_ART_HOST_CA_FILE | Compose only: host CA bundle path, defaults to `/etc/ssl/certs/ca-certificates.crt` |
 | GS_ART_LLM_MAX_TOKENS | unset, optionally 256–65536 |
 | GS_ART_LLM_TOKEN_FIELD | `max_tokens` or `max_completion_tokens` |
 
