@@ -1,0 +1,1352 @@
+{
+  "schema_version": 1,
+  "title": "Oriental seal",
+  "description": "Parametric circle; literal inscription preserved.",
+  "seed": 42,
+  "duration": 16,
+  "layers": [
+    {
+      "id": "rim_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.98
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.02052,
+        "spacing": 0.01944
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "rim_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.92
+      },
+      "style": {
+        "color": "#def6e9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.00864,
+        "spacing": 0.009936
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.83
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01404,
+        "spacing": 0.016146
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_inner",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.35
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.015120000000000001,
+        "spacing": 0.017388
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.28
+      },
+      "style": {
+        "color": "#ed7761",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.00972,
+        "spacing": 0.011177999999999999
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.0,
+            0,
+            -1.87
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#def6e9",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.00864,
+        "spacing": 0.009936
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 48
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "diamonds",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.04724507827880631,
+            0,
+            -1.889409405761078
+          ],
+          [
+            0.0,
+            0,
+            -1.84
+          ],
+          [
+            -0.04724507827880631,
+            0,
+            -1.889409405761078
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01188,
+        "spacing": 0.013661999999999999
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 12
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inscription",
+      "geometry": {
+        "type": "text",
+        "text": "南無阿弥陀仏",
+        "font": "serif_jp",
+        "layout": "circular",
+        "plane": "xz",
+        "radius": 1.59,
+        "size": 0.3081037667977037,
+        "tracking": 0.065,
+        "depth": 0.008,
+        "sampling": "fill",
+        "count": 722
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.38
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 5
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_halo",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.16
+      },
+      "style": {
+        "color": "#ed7761",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0162,
+        "spacing": 0.01863
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "heart_rim",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.19
+      },
+      "style": {
+        "color": "#def6e9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.012960000000000001,
+        "spacing": 0.014904
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "yin_yang_outline",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.68
+      },
+      "style": {
+        "color": "#def6e9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01836,
+        "spacing": 0.01944
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "yin_yang_curve",
+      "geometry": {
+        "type": "bezier",
+        "points": [
+          [
+            0,
+            0,
+            -0.68
+          ],
+          [
+            0.45,
+            0,
+            -0.68
+          ],
+          [
+            0.45,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -0.45,
+            0,
+            0
+          ],
+          [
+            -0.45,
+            0,
+            0.68
+          ],
+          [
+            0,
+            0,
+            0.68
+          ]
+        ]
+      },
+      "style": {
+        "color": "#ed7761",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.02376,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "yin_dot_0",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.065,
+        "count": 92
+      },
+      "style": {
+        "color": "#ed7761",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "size": 0.012
+      },
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0.34
+        ]
+      }
+    },
+    {
+      "id": "yin_dot_1",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.065,
+        "count": 92
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "size": 0.012
+      },
+      "transform": {
+        "translation": [
+          0,
+          0,
+          -0.34
+        ]
+      }
+    },
+    {
+      "id": "trigram_0_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.12951676826928335,
+            0,
+            -0.8603054148016742
+          ],
+          [
+            -0.029894114299469636,
+            0,
+            -0.8694862517200892
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_0_0_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.029894114299469636,
+            0,
+            -0.8694862517200892
+          ],
+          [
+            0.12951676826928335,
+            0,
+            -0.8603054148016742
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_0_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.12959888428569188,
+            0,
+            -0.9461654872124134
+          ],
+          [
+            -0.02989511534060907,
+            0,
+            -0.9545319701711261
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_0_1_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.02989511534060907,
+            0,
+            -0.9545319701711261
+          ],
+          [
+            0.12959888428569188,
+            0,
+            -0.9461654872124134
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_0_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.1296617227206368,
+            0,
+            -1.0318855739185022
+          ],
+          [
+            -0.029895881133770372,
+            0,
+            -1.039570217104759
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_0_2_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.029895881133770372,
+            0,
+            -1.039570217104759
+          ],
+          [
+            0.1296617227206368,
+            0,
+            -1.0318855739185022
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_1_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.5167456075771926,
+            0,
+            -0.6999099778183464
+          ],
+          [
+            0.6999099778183464,
+            0,
+            -0.5167456075771926
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_1_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.5773997822199477,
+            0,
+            -0.7606802820451947
+          ],
+          [
+            0.65381699018566,
+            0,
+            -0.6960950677490572
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_1_1_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.6960950677490572,
+            0,
+            -0.65381699018566
+          ],
+          [
+            0.7606802820451946,
+            0,
+            -0.5773997822199477
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_1_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.6379686033302533,
+            0,
+            -0.8213379701224375
+          ],
+          [
+            0.7139475697551103,
+            0,
+            -0.7562267303135825
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_1_2_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.7562267303135825,
+            0,
+            -0.7139475697551104
+          ],
+          [
+            0.8213379701224375,
+            0,
+            -0.6379686033302533
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_2_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.8603054148016742,
+            0,
+            -0.12951676826928332
+          ],
+          [
+            0.8694862517200892,
+            0,
+            -0.02989411429946971
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_2_0_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.8694862517200892,
+            0,
+            0.0298941142994696
+          ],
+          [
+            0.8603054148016742,
+            0,
+            0.1295167682692832
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_2_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.9461654872124134,
+            0,
+            -0.12959888428569197
+          ],
+          [
+            0.9461654872124134,
+            0,
+            0.12959888428569188
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_2_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            1.0318855739185022,
+            0,
+            -0.12966172272063686
+          ],
+          [
+            1.039570217104759,
+            0,
+            -0.02989588113377049
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_2_2_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            1.039570217104759,
+            0,
+            0.029895881133770362
+          ],
+          [
+            1.0318855739185022,
+            0,
+            0.12966172272063672
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_3_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.6999099778183464,
+            0,
+            0.5167456075771926
+          ],
+          [
+            0.5167456075771927,
+            0,
+            0.6999099778183463
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_3_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.7606802820451947,
+            0,
+            0.5773997822199476
+          ],
+          [
+            0.5773997822199478,
+            0,
+            0.7606802820451946
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_3_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.8213379701224376,
+            0,
+            0.6379686033302532
+          ],
+          [
+            0.7562267303135826,
+            0,
+            0.7139475697551103
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_3_2_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.7139475697551104,
+            0,
+            0.7562267303135825
+          ],
+          [
+            0.6379686033302534,
+            0,
+            0.8213379701224375
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_4_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.12951676826928338,
+            0,
+            0.8603054148016742
+          ],
+          [
+            0.029894114299469757,
+            0,
+            0.8694862517200892
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_4_0_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.029894114299469546,
+            0,
+            0.8694862517200892
+          ],
+          [
+            -0.12951676826928316,
+            0,
+            0.8603054148016742
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_4_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.12959888428569202,
+            0,
+            0.9461654872124134
+          ],
+          [
+            0.029895115340609256,
+            0,
+            0.9545319701711261
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_4_1_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.029895115340609024,
+            0,
+            0.9545319701711261
+          ],
+          [
+            -0.12959888428569183,
+            0,
+            0.9461654872124134
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_4_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.12966172272063695,
+            0,
+            1.0318855739185022
+          ],
+          [
+            -0.12966172272063667,
+            0,
+            1.0318855739185022
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_5_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.5167456075771926,
+            0,
+            0.6999099778183464
+          ],
+          [
+            -0.6999099778183463,
+            0,
+            0.5167456075771927
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_5_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.5773997822199476,
+            0,
+            0.7606802820451947
+          ],
+          [
+            -0.6538169901856598,
+            0,
+            0.6960950677490574
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_5_1_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.6960950677490572,
+            0,
+            0.65381699018566
+          ],
+          [
+            -0.7606802820451946,
+            0,
+            0.5773997822199478
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_5_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.6379686033302532,
+            0,
+            0.8213379701224376
+          ],
+          [
+            -0.8213379701224374,
+            0,
+            0.6379686033302534
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_6_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.8603054148016742,
+            0,
+            0.1295167682692834
+          ],
+          [
+            -0.8694862517200892,
+            0,
+            0.029894114299469424
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_6_0_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.8694862517200892,
+            0,
+            -0.029894114299469105
+          ],
+          [
+            -0.8603054148016742,
+            0,
+            -0.1295167682692831
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_6_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.9461654872124134,
+            0,
+            0.1295988842856921
+          ],
+          [
+            -0.9461654872124136,
+            0,
+            -0.12959888428569175
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_6_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -1.0318855739185022,
+            0,
+            0.129661722720637
+          ],
+          [
+            -1.0318855739185022,
+            0,
+            -0.1296617227206366
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_7_0_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.6999099778183464,
+            0,
+            -0.5167456075771925
+          ],
+          [
+            -0.5167456075771927,
+            0,
+            -0.6999099778183463
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_7_1_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.7606802820451948,
+            0,
+            -0.5773997822199475
+          ],
+          [
+            -0.5773997822199478,
+            0,
+            -0.7606802820451944
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "trigram_7_2_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -0.8213379701224377,
+            0,
+            -0.6379686033302531
+          ],
+          [
+            -0.6379686033302534,
+            0,
+            -0.8213379701224374
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffce72",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.01836,
+        "spacing": 0.01944
+      }
+    },
+    {
+      "id": "core",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.075,
+        "count": 148
+      },
+      "style": {
+        "color": "#def6e9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "size": 0.012
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.045,
+          "cycles": 2
+        }
+      ]
+    },
+    {
+      "id": "stardust",
+      "geometry": {
+        "type": "disk",
+        "radius": 1.24,
+        "inner_radius": 0.42,
+        "count": 370
+      },
+      "style": {
+        "color": "#ed7761",
+        "opacity": 0.45,
+        "glow": 0.0,
+        "size": 0.006
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    }
+  ]
+}

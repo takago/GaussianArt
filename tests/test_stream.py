@@ -13,7 +13,6 @@ from gaussianart.planner import TruncatedResponse
 from gaussianart.sse import read_completion
 from gaussianart.cli import main
 from test_planner import mock, ANIMATED
-from test_staged import OUTLINE, RING, STAR
 
 
 def event(obj):
@@ -57,22 +56,23 @@ def test_stream_direct(mode,capsys):
         assert 'PRIVATE_REASONING' not in str(r.diagnostics)
 
 
-def test_staged_stream_retries_only_layer():
-    bad=deepcopy(STAR); bad['geometry']['count']=4000
-    with mock([reply(stream(x)) for x in (OUTLINE,RING,bad,STAR)]) as (url,req):
-        r=plan_design('art',OpenAIPlanner(LLMConfig(url,'m',planning_mode='staged',stream=True)),motion='animated',quality='draft')
-        assert r.scene.count==2400 and len(req)==4
-        assert [x['stage'] for x in r.diagnostics]==['outline','layer_01','layer_02','layer_02']
-        assert [x['status'] for x in r.diagnostics]==['ok','ok','budget','ok']
+def test_stream_whole_design_repair():
+    bad=deepcopy(ANIMATED); bad['layers'][0]['geometry'].pop('type')
+    with mock([reply(stream(x)) for x in (bad,ANIMATED)]) as (url,req):
+        r=plan_design('art',OpenAIPlanner(LLMConfig(url,'m',stream=True)),motion='animated')
+        assert r.design==ANIMATED and r.attempts==2 and len(req)==2
+        assert [x['stage'] for x in r.diagnostics]==['direct','direct']
+        assert [x['status'] for x in r.diagnostics]==['schema_or_geometry','ok']
         assert all(x['stream'] and x['completion_tokens']==40 for x in r.diagnostics)
         assert all('stream_options' not in x[2] for x in req)
+        assert 'complete corrected JSON' in req[1][2]['messages'][-1]['content']
 
 
-def test_stream_staged_truncation():
-    with mock([reply(stream(OUTLINE)),reply(chunk({'content':'{'},'length')),reply(stream(RING)),reply(stream(STAR))]) as (url,req):
-        r=plan_design('art',OpenAIPlanner(LLMConfig(url,'m',planning_mode='staged',stream=True)),motion='animated')
-        assert [x['status'] for x in r.diagnostics]==['ok','truncated','ok','ok']
-        assert r.scene.count==2400
+def test_stream_truncation_no_retry():
+    with mock([reply(chunk({'content':'{'},'length')),reply(stream(ANIMATED))]) as (url,req):
+        with pytest.raises(TruncatedResponse):
+            plan_design('art',OpenAIPlanner(LLMConfig(url,'m',stream=True)),motion='animated')
+        assert len(req)==1
 
 
 @pytest.mark.parametrize('data,match',[
@@ -90,7 +90,7 @@ def test_stream_staged_truncation():
 def test_stream_errors(data,match):
     with mock([reply(data)]) as (url,req):
         with pytest.raises(PlannerError,match=match) as ex:
-            plan_design('art',OpenAIPlanner(LLMConfig(url,'m',planning_mode='auto',stream=True))) if 'truncated' not in match else OpenAIPlanner(LLMConfig(url,'m',stream=True)).complete([])
+            plan_design('art',OpenAIPlanner(LLMConfig(url,'m',stream=True))) if 'truncated' not in match else OpenAIPlanner(LLMConfig(url,'m',stream=True)).complete([])
         assert 'secret' not in str(ex.value) and len(req)==1
 
 

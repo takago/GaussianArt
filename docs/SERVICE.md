@@ -1,6 +1,6 @@
-# 独立生成サービス
+# GaussianArt Generation Service
 
-Serverとは別プロセスとして起動します．LLMは外部のOpenAI互換APIです．生成処理はCPUのみで動きます．文字処理も利用できます．Server側のテキスト入力・GLB結果処理が実装されるまでは，このサービスを従来のServer v0.2.0-preview1に直接登録できません．
+Serverとは別プロセスとして起動します．LLMは外部のOpenAI互換APIです．生成処理はCPUのみで動きます．文字処理も利用できます．Server側の新しい魔法陣モデルIDとパラメータの対応は別途必要です．
 
 ## ネイティブ起動（Linux）
 
@@ -15,14 +15,14 @@ cp -n .env.example .env
 chmod 600 .env
 ```
 
-既存dev2の`.env`を使用する場合はLLM設定を引き継ぎ，`GS_GENERATOR_KEY`を追加してください．専用キーの生成例（既にある場合は上書きしない）:
+既存の`.env`を使用する場合はLLM設定を引き継ぎ，`GS_GENERATOR_KEY`を追加してください．専用キーの生成例（既にある場合は上書きしない）:
 
 ```sh
 # キーを設定していない場合に一度だけ実行
 printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
 ```
 
-LLMのURL，モデルID，キー等を編集し，起動します．カレントディレクトリの`.env`を起動時に読み込み，定義済みの設定は環境変数より優先します．変更後は再起動してください．`--env-file PATH`と`--no-env-file`も利用できます．curl試験はシェル変数を使用するため別途読み込みます．
+LLMを使用する場合はURL，モデルID，キー等を編集し，起動します．URLとモデル名を両方空欄にすると魔法陣専用サービスとして起動できます．カレントディレクトリの`.env`を起動時に読み込み，定義済みの設定は環境変数より優先します．変更後は再起動してください．`--env-file PATH`と`--no-env-file`も利用できます．curl試験はシェル変数を使用するため別途読み込みます．
 
 ```sh
 gaussianart-serve --host 127.0.0.1 --port 8103
@@ -73,6 +73,18 @@ curl -fsS -X DELETE "$BASE/v1/jobs/$JOB" -H "Authorization: Bearer $GS_GENERATOR
 
 ## 文字生成
 
-APIの変更はありません．テキスト指示に文字を含められます．DockerfileにNoto CJK・DejaVuを追加しました．ネイティブ起動前には `sudo apt install fonts-dejavu-core fonts-noto-cjk` と `gaussianart fonts` を実行してください．詳細：[文字仕様](TEXT.md)．
+自由生成のテキスト指示に文字を含められます．魔法陣専用モデルでは文字列を直接指定します．DockerfileにNoto CJK・DejaVuを追加しました．ネイティブ起動前には `sudo apt install fonts-dejavu-core fonts-noto-cjk` と `gaussianart fonts` を実行してください．詳細：[文字仕様](TEXT.md)．
 
-LLMへのSSE接続は `.env` の `GS_ART_LLM_STREAM=1` で有効化できます．クライアント向けGenerator APIの仕様は変更しません．詳細：[ストリーミング](STREAMING.md)．
+LLMへのSSE接続は `.env` の `GS_ART_LLM_STREAM=1` で有効化できます．クライアント向けGeneration APIは引き続きジョブの状態をポーリングします．詳細：[ストリーミング](STREAMING.md)．
+
+## 魔法陣生成と推論レベル
+
+```sh
+JOB=$(python -c 'import uuid; print(uuid.uuid4())')
+curl -fsS "$BASE/v1/jobs" -H "Authorization: Bearer $GS_GENERATOR_KEY" \
+  --form-string "job_id=$JOB" --form-string 'model=gaussianart-circle-animated' \
+  --form-string 'style=lotus' --form-string 'text=南無阿弥陀仏' \
+  --form-string 'quality=high'
+```
+
+LLM演出を追加するときだけ `--form-string 'prompt=黄金と紫の光'` を追加します．LLMのURL・モデル・APIキー・推論レベルはサービス側の`.env`でのみ管理します．設定変更後はサービスを再起動してください．詳細は[Generation API仕様](GENERATOR-API.md)を参照してください．WebUI・作品カタログ・配信はGaussianSplat-Server側の役割です．

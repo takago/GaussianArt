@@ -43,29 +43,18 @@ result = plan_design('A rotating crown of stars', planner, motion='animated')
 write_glb(result.scene, 'stars.glb')
 ```
 
-`PlanResult` includes validated design, compiled scene, attempts, LLM seconds and validation/compile seconds. For revision pass `previous=load_design(...)`. The planner and CLI are independent of HTTP job management; the optional Generator API adapter calls this same planner. LLM response mode support, quality and latency must be evaluated with the actual configured model; mocked responses are not real LLM generation.
+`PlanResult` includes validated design, compiled scene, attempts, LLM seconds and validation/compile seconds. For revision pass `previous=load_design(...)`. The planner and CLI are independent of HTTP job management; the optional Generation API adapter calls this same planner. LLM response mode support, quality and latency must be evaluated with the actual configured model; mocked responses are not real LLM generation.
 
 The planner advertises available font aliases and `text` geometry. See [text geometry](TEXT.md). The schema remains v1 and all existing shapes are unchanged. User-generated Japanese text GLBs have been reported; exhaustive literal-text fidelity is not verified.
 
-## Staged planning (v0.1.1)
+## Whole-design planning
 
-For models that struggle to emit a long valid design, choose the new planning mode:
+Creation and revision use the same bounded whole-design planner. `GS_ART_LLM_ATTEMPTS` is the maximum number of requests (1–4) for content validation failures. There is no automatic fallback to layer-by-layer planning. As of v0.1.3, the old `GS_ART_LLM_PLANNING_MODE` setting is no longer necessary. Legacy `staged` and `auto` values are accepted with a warning and normalized to `direct`; invalid values are rejected. The Python `LLMConfig.planning_mode` argument is retained only for compatibility.
 
-Set these values in `.env` (or export them with `--no-env-file` on the CLI):
-
-```dotenv
-GS_ART_LLM_PLANNING_MODE=staged
-GS_ART_LLM_TRACE=1   # optional stage/attempt/status on stderr
-```
-
-- `direct` (default): existing whole-design generation and repair.
-- `staged`: first obtain a compact outline, then generate one layer at a time with a schema restricted to its selected geometry and motion. Each layer is compiled and accepted before continuing; only a rejected fragment is retried. Python assigns layer IDs, a common duration from the outline, the RNG seed and a weighted share of the Gaussian budget. Unused budget carries forward. No silent clipping, geometry substitution or incomplete output is allowed.
-- `auto`: try direct with its configured repair budget first, then fall back to staged on exhausted content validation or a provider-reported output truncation. HTTP/transport errors, refusals and invalid response envelopes do not trigger fallback.
-
-Staged mode supports 1–8 layers and procedural animation only (no explicit keyframes in fragments); its final design uses the unchanged v1 format. Each call receives the original request and compact shared outline, not the detailed accepted layers. `GS_ART_LLM_ATTEMPTS` is a per-stage limit (1–4); at most 9 × attempts calls for staged, or 10 × attempts for auto, so consider latency and the service deadline. `revise` continues to use direct whole-design revision, irrespective of the configured planning mode. Offline generation is unchanged. The same environment configuration applies to CLI and HTTP service; no wire-protocol change.
-
-The CLI report includes `planning_mode` (actual successful mode), total `attempts` across stages (including a failed direct phase in auto), and `diagnostics` entries containing stage, attempt, result category and timing. Failure categories are coarse, not raw responses. Enable `GS_ART_LLM_TRACE=1` to see the safe progress even if generation fails and no output is published. No claim of higher success rate or lower latency on real LLMs until measured.
+The CLI report retains `planning_mode` (`direct`), `attempts` and per-attempt `diagnostics` with result categories and timing. Enable `GS_ART_LLM_TRACE=1` for safe progress on stderr. Exact literal-text fidelity in freeform designs still requires checking; use the parametric `circle` command when fixed lettering and automatic full-circle layout are required.
 
 ## SSE streaming (v0.1.1)
 
-Set `GS_ART_LLM_STREAM=1` (default `0`). `GS_ART_LLM_STREAM_USAGE=1` optionally requests usage metadata via `stream_options.include_usage`. Both direct and staged planning support SSE; final JSON validation remains unchanged. See [streaming](STREAMING.md) for counters, cancellation and compatibility.
+Set `GS_ART_LLM_STREAM=1` (default `0`). `GS_ART_LLM_STREAM_USAGE=1` optionally requests usage metadata via `stream_options.include_usage`. Whole-design planning and circle theme requests support SSE; final JSON validation remains unchanged. See [streaming](STREAMING.md) for counters, cancellation and compatibility.
+
+Configure `GS_ART_LLM_REASONING_EFFORT=auto|none|low|medium|high` in `.env` alongside the other LLM settings. CLI reads the file on each invocation; the Generation Service reads it at startup and requires restart for changes. `auto` omits the provider field. Neither CLI flags nor Generation API form fields override effort. Provider connection settings are not client parameters.

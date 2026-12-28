@@ -125,3 +125,68 @@ def test_no_network_on_bad_prompt():
             with pytest.raises(DesignError): plan_design(prompt,planner)
         with pytest.raises(DesignError): plan_design('test',planner,output_format='spz',motion='animated')
         assert not requests
+
+
+@pytest.mark.parametrize('legacy',['staged','auto'])
+def test_legacy_modes_use_whole_design(legacy):
+    with mock([answer(ANIMATED)]) as (url,requests):
+        with pytest.warns(FutureWarning,match='using direct'):
+            config=LLMConfig.from_env({'GS_ART_LLM_BASE_URL':url,'GS_ART_LLM_MODEL':'m',
+                                       'GS_ART_LLM_PLANNING_MODE':legacy})
+        assert config.planning_mode=='direct'
+        result=plan_design('art',OpenAIPlanner(config),motion='animated')
+        assert result.design==ANIMATED and result.planning_mode=='direct' and len(requests)==1
+        assert result.diagnostics[0]['stage']=='direct'
+
+
+@pytest.mark.parametrize('legacy',['staged','auto'])
+def test_legacy_modes_no_fallback(legacy):
+    with mock([answer('{}')]) as (url,requests):
+        with pytest.warns(FutureWarning,match='using direct'):
+            config=LLMConfig(url,'m',planning_mode=legacy,attempts=2)
+        with pytest.raises(PlannerError,match='after 2 attempts'):
+            plan_design('art',OpenAIPlanner(config))
+        assert len(requests)==2
+
+
+def test_legacy_dotenv_and_cli(tmp_path,capsys):
+    with mock([answer(ANIMATED)]) as (url,requests):
+        (tmp_path/'.env').write_text(f'GS_ART_LLM_BASE_URL={url}\nGS_ART_LLM_MODEL=m\nGS_ART_LLM_PLANNING_MODE=staged\n')
+        with pytest.warns(FutureWarning,match='using direct'):
+            assert main(['generate','--prompt','art','--motion','animated','--output','art.glb'])==0
+        report=json.loads((tmp_path/'art.glb.report.json').read_text())
+        assert report['planning_mode']=='direct' and len(requests)==1
+        assert report['diagnostics'][0]['stage']=='direct'
+
+
+def test_direct_japanese_text_and_trace(capsys):
+    from gaussianart.text import font_status
+    if not font_status()['sans_jp']: pytest.skip('Noto Japanese font not installed')
+    design=deepcopy(STATIC)
+    design['layers']=[{'id':'letter','geometry':{'type':'text','text':'南無阿弥陀仏','size':.3,'count':1200},'style':{'color':'#ffcc33'}}]
+    bad=deepcopy(design); del bad['layers'][0]['geometry']['type']
+    with mock([answer(bad),answer(design)]) as (url,requests):
+        result=plan_design('南無阿弥陀仏',OpenAIPlanner(LLMConfig(url,'m',trace=True)))
+        assert result.design==design and result.attempts==2
+        assert result.scene.count==1200 and len(requests)==2
+        out=capsys.readouterr().err
+        assert 'direct attempt 1: request' in out and 'direct attempt 2: ok' in out and '南無阿弥陀仏' not in out
+
+
+def test_invalid_legacy_mode():
+    with pytest.raises(PlannerError,match='planning mode'):
+        LLMConfig('http://localhost:1/v1','m',planning_mode='unknown')
+
+
+def test_legacy_service_whole_design():
+    from fastapi.testclient import TestClient
+    from gaussianart.service import create_app
+    from test_service import TOKEN, AUTH, fields, post, poll
+    with mock([answer(ANIMATED)]) as (url,requests):
+        with pytest.warns(FutureWarning,match='using direct'):
+            planner=OpenAIPlanner(LLMConfig(url,'m',planning_mode='auto'))
+        with TestClient(create_app(token=TOKEN,planner=planner)) as c:
+            f=fields(); assert post(c,f).status_code==202
+            result=poll(c,f['job_id']); assert result['status']=='completed',result
+            assert c.get('/v1/jobs/'+f['job_id']+'/result',headers=AUTH).content[:4]==b'glTF'
+        assert len(requests)==1

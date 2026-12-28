@@ -2,7 +2,7 @@
 
 **Turn imagination into animated 3D Gaussian art.**
 
-[日本語](README.ja.md) · [Releases](https://github.com/takago/GaussianArt/releases) · [Design specification](docs/DESIGN.md) · [Generator API](docs/GENERATOR-API.md)
+[日本語](README.ja.md) · [Releases](https://github.com/takago/GaussianArt/releases) · [Design specification](docs/DESIGN.md) · [Generation API](docs/GENERATOR-API.md)
 
 ![MIT License](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![CPU](https://img.shields.io/badge/generation-CPU-green) ![GLB and SPZ](https://img.shields.io/badge/output-GLB%20%7C%20SPZ-blue)
 
@@ -10,7 +10,9 @@ GaussianArt is an open-source **LLM-driven procedural 3D Gaussian Splatting engi
 
 Instead of reconstructing a scene from images or optimizing a neural 3D representation, GaussianArt lets an LLM design an artwork as structured JSON and compiles that design into Gaussian geometry and animation on the CPU. No diffusion model, training or 3D optimization is required. An external LLM is optional for manual design and may have its own compute requirements.
 
-**New in v0.1.2:** automatic `.env` loading and optional output replacement with `GS_ART_OVERWRITE=1`. No shell sourcing is needed for CLI generation.
+**New in v0.1.3:** six parametric magic circles with fitted text and optional LLM themes, seven ready-to-view samples, a simplified direct planner and an extended Generation API.
+
+**Also available since v0.1.2:** automatic `.env` loading and optional output replacement with `GS_ART_OVERWRITE=1`. No shell sourcing is needed for CLI generation.
 
 ## What can you create?
 
@@ -26,6 +28,10 @@ Instead of reconstructing a scene from images or optimizing a neural 3D represen
 
 All seven sample designs are included. They are editable data, not templates selected by the LLM. Generate their GLB files offline with `make demo`.
 
+## Ready-to-view sample collection
+
+Seven animated standard-quality Gaussian GLBs are included in [samples/](samples/README.md) in the repository and source archive. No Python, LLM or font installation is required to view them in a compatible viewer. Six magic-circle styles and the laboratory logo include editable design JSON and a SHA-256 manifest. Higher-quality versions can be generated locally.
+
 ## Highlights
 
 - **Natural language to 3D:** create and revise designs using local or hosted LLMs through an OpenAI-compatible chat completion endpoint.
@@ -34,7 +40,7 @@ All seven sample designs are included. They are editable data, not templates sel
 - **Color and motion:** gradients, translucent halos, rotation, orbit, oscillation, pulsing and explicit loop keyframes.
 - **Editable designs:** save JSON, change parameters and regenerate offline with seeded sampling.
 - **Bounded compilation:** validate designs and Gaussian budgets without executing arbitrary LLM-generated code.
-- **Flexible integration:** CLI, Python API, optional standalone HTTP Generator API and Docker build recipe.
+- **Flexible integration:** CLI, Python API, optional standalone Generation API and Docker build recipe.
 
 ## How it works
 
@@ -146,25 +152,18 @@ gaussianart generate --design output/stars.glb.design.json --output output/stars
 
 By default existing outputs are protected. Set `GS_ART_OVERWRITE=1` in `.env` for repeated generation to the same filename (including design and report sidecars), or pass `--force` once. Use `--no-overwrite` to protect existing files even when overwrite is enabled. Review prompts and sidecars before sharing them.
 
-## Reliable planning and streaming (v0.1.1)
+## Whole-design planning and streaming
 
-For local models that struggle with large JSON responses, try staged planning with SSE:
-
-Set these values in `.env`:
+The planner generates and validates a complete design in one request per attempt. Rejected design content gets a bounded repair request; no per-layer generation or fallback. Enable SSE for progress and timing diagnostics:
 
 ```dotenv
-GS_ART_LLM_PLANNING_MODE=staged
 GS_ART_LLM_STREAM=1
 GS_ART_LLM_TRACE=1
 # If JSON mode is unsupported:
 GS_ART_LLM_RESPONSE_MODE=prompt
 ```
 
-- `direct` (default): generate and validate the entire design.
-- `staged`: generate a compact outline, then validate each layer independently; retry only failed layers. Python assigns IDs and budgets.
-- `auto`: try direct first, then fall back to staged on exhausted design validation or output truncation.
-
-SSE is opt-in; progress and timing diagnostics do not expose reasoning text. Staged planning supports new designs with up to eight layers; revision remains direct. More requests can increase latency. Actual success-rate improvements depend on the model and are not yet established. See [staged planning](docs/STAGED-PLANNING.md) and [streaming](docs/STREAMING.md).
+Since v0.1.3, direct is the only planning strategy. Remove `GS_ART_LLM_PLANNING_MODE` from existing configurations; legacy `staged` and `auto` values are accepted with a warning and use direct instead. The report retains `planning_mode: direct` for compatibility. See [LLM configuration](docs/LLM.md) and [streaming](docs/STREAMING.md).
 
 ## Typography and magical circles
 
@@ -231,7 +230,7 @@ result = plan_design("A rotating crown of stars", planner, motion="animated")
 write_glb(result.scene, "stars.glb")
 ```
 
-## Standalone Generator API
+## GaussianArt Generation Service
 
 Run GaussianArt as an independent service with Bearer authentication, a job queue, cancellation, result retrieval and SHA-256 metadata. The same compiler powers the CLI and service.
 
@@ -264,6 +263,8 @@ curl -fsS "$BASE/v1/jobs/$JOB/result" -H "Authorization: Bearer $GS_GENERATOR_KE
 
 The animated model returns GLB. The static model (`gaussianart-static`) is advertised only if the SPZ binding is installed. Verify the downloaded length and SHA-256 against the job metadata. Jobs are ephemeral, with one generation worker; the service is intended for trusted networks, not direct public Internet exposure.
 
+The service also exposes `gaussianart-circle-animated` and, with SPZ installed, `gaussianart-circle-static`. Submit `style`, `text`, optional `center_text` and `repeat`; omit `prompt` for offline generation. With both LLM URL and model unset/empty, only circle models are advertised. All LLM settings, including `GS_ART_LLM_REASONING_EFFORT`, are controlled by `.env`; no job-level override. Restart the service after changing settings. See [Generation API](docs/GENERATOR-API.md) and [service guide](docs/SERVICE.md). WebUI, catalogue and delivery belong to GaussianSplat-Server; new model integration is pending.
+
 ### Docker
 
 A CPU Dockerfile and Compose recipe are included. Configure the same `.env`, using an LLM address reachable from inside the container (not the host's loopback address).
@@ -281,7 +282,7 @@ Default host binding: `127.0.0.1:8103`. See [service guide](docs/SERVICE.md) and
 | Project | Role |
 | --- | --- |
 | [GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet) | Gaussian rendering and viewing on Linux and Quest |
-| [GaussianSplat-Server](https://github.com/takago/GaussianSplat-Server) | Content management and distribution; intended integration through the text/GLB Generator API extension |
+| [GaussianSplat-Server](https://github.com/takago/GaussianSplat-Server) | Content management and distribution; intended integration through the text/GLB Generation API extension |
 
 Neither project is required by the compiler. Full catalogue integration requires compatible Server support and has not been verified end to end.
 
@@ -303,9 +304,26 @@ GaussianArt targets procedural abstract art and spatial lettering, not photoreal
 - [LLM planner](docs/LLM.md)
 - [Text geometry](docs/TEXT.md)
 - [Service guide](docs/SERVICE.md)
-- [Generator API contract](docs/GENERATOR-API.md)
+- [Generation API contract](docs/GENERATOR-API.md)
 - [Verification](docs/VERIFICATION.md)
 
 ## License
 
 [MIT](LICENSE).
+
+## Parametric magic circles (v0.1.3 development preview)
+
+`circle` is a deterministic alternative to freeform `generate`. No LLM is needed:
+
+```bash
+gaussianart circle --style lotus --text '南無阿弥陀仏' --quality high --output output/amida.glb
+gaussianart circle --style celestial --text 'TAKAGO LABORATORY' --center-text '鷹合研究室' --output output/lab.glb
+```
+
+Six styles: `lotus`, `summoning`, `celestial`, `oriental`, `cyber`, `alchemy`. Font advances determine the automatic phrase repetition and font size. Optional `--repeat N` (1–64) must fit the band. Literal text is preserved; short center inscriptions are optional. Default seed is 42.
+
+```bash
+gaussianart circle --style lotus --text '南無阿弥陀仏' --prompt 'gold and ice-blue, slow rotation' --output output/amida-theme.glb
+```
+
+Only `--prompt` invokes the configured LLM, which selects a bounded three-color palette, static halo strength, loop duration, spin direction and scale pulse. It cannot change lettering or geometry. Invalid responses are retried; failed generation preserves previous outputs. Halo strength itself is not animated. Output includes a regular GLB, design JSON and report JSON. Default loop is 16 seconds; use `--motion static` for SPZ. High (default) or ultra is recommended; draft omits minor details. Run `bash tools/circle-examples.sh` for all six. Existing dotenv and overwrite options apply. The same circle generation is available through the Generation API.

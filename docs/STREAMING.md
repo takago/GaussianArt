@@ -1,6 +1,6 @@
 # LLM SSE streaming — v0.1.1
 
-Works with direct, staged and auto planning (including direct revision). The transport itself uses the standard library. CLI and service share the same transport. Generator API clients still submit/poll/download jobs; the Generator API itself does not emit SSE.
+Works with whole-design generation and revision, and optional circle theme requests. The transport itself uses the standard library. CLI and service share the same transport. Generation API clients still submit/poll/download jobs; the Generation API itself does not emit SSE.
 
 ## Configuration
 
@@ -30,7 +30,7 @@ Per-attempt `diagnostics` in successful CLI reports can include:
 
 ## Completion, limits and failures
 
-Reads UTF-8 SSE with LF or CRLF, blank-line event boundaries, multiple data lines, comments/keepalives, one choice (index 0), content deltas and optional usage-only chunks. Recognized reasoning fields (`reasoning_content`, `reasoning`) are not appended to design JSON or saved. Requires a normal `finish_reason: stop` and a `[DONE]` event. Providers returning buffered JSON, omitting `[DONE]`, or using nonstandard framing can use non-streaming instead. No transparent fallback on transport errors. Compressed responses are rejected as before. SSE wire limit 16 MiB, individual event and assembled content limits 1 MiB; design validation retains its 256 KiB bound. Token truncation follows the existing policy (staged retries the affected fragment; auto may fall back from direct). Refusals, unexpected finishes/tool calls, malformed SSE or premature EOF fail without publishing partial artwork. JSON is validated only after complete receipt, not while still being generated.
+Reads UTF-8 SSE with LF or CRLF, blank-line event boundaries, multiple data lines, comments/keepalives, one choice (index 0), content deltas and optional usage-only chunks. Recognized reasoning fields (`reasoning_content`, `reasoning`) are not appended to design JSON or saved. Requires a normal `finish_reason: stop` and a `[DONE]` event. Providers returning buffered JSON, omitting `[DONE]`, or using nonstandard framing can use non-streaming instead. No transparent fallback on transport errors. Compressed responses are rejected as before. SSE wire limit 16 MiB, individual event and assembled content limits 1 MiB; design validation retains its 256 KiB bound. Whole-design token truncation fails immediately; increase the token limit or simplify the request. Refusals, unexpected finishes/tool calls, malformed SSE or premature EOF fail without publishing partial artwork. JSON is validated only after complete receipt, not while still being generated.
 
 Service cancellation/deadline checks happen before and after each SSE line read, and between requests and compilation/export as before. The HTTP response closes when the check detects cancellation. This is cooperative, not an unconditional interrupt of a silent connection or upstream inference; a blocked read may wait for the existing socket timeout (default 180 s). The service's public job status, single-worker design, and ephemeral retention are unchanged. The planner instance is intended for sequential use; do not share it between concurrent requests when reading `last_metrics`.
 

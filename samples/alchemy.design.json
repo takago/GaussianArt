@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "title": "Alchemy seal",
+  "description": "Parametric circle; literal inscription preserved.",
+  "seed": 42,
+  "duration": 16,
+  "layers": [
+    {
+      "id": "rim_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.98
+      },
+      "style": {
+        "color": "#ffb766",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.021519875,
+        "spacing": 0.02038725
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "rim_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.92
+      },
+      "style": {
+        "color": "#ffefc9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.009061,
+        "spacing": 0.01042015
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.83
+      },
+      "style": {
+        "color": "#ffb766",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.014724125,
+        "spacing": 0.016932743749999996
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_inner",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.35
+      },
+      "style": {
+        "color": "#ffb766",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01585675,
+        "spacing": 0.0182352625
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.28
+      },
+      "style": {
+        "color": "#ed5b79",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.010193625,
+        "spacing": 0.011722668749999998
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.0,
+            0,
+            -1.87
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#ffefc9",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.009061,
+        "spacing": 0.01042015
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 48
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "diamonds",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.04724507827880631,
+            0,
+            -1.889409405761078
+          ],
+          [
+            0.0,
+            0,
+            -1.84
+          ],
+          [
+            -0.04724507827880631,
+            0,
+            -1.889409405761078
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffb766",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.012458875,
+        "spacing": 0.014327706249999997
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 12
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inscription",
+      "geometry": {
+        "type": "text",
+        "text": "南無阿弥陀仏",
+        "font": "serif_jp",
+        "layout": "circular",
+        "plane": "xz",
+        "radius": 1.59,
+        "size": 0.3081037667977037,
+        "tracking": 0.065,
+        "depth": 0.008,
+        "sampling": "fill",
+        "count": 688
+      },
+      "style": {
+        "color": "#ffb766",
+        "opacity": 0.9,
+        "glow": 0.38
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 5
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_halo",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.16
+      },
+      "style": {
+        "color": "#ed5b79",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.016989374999999998,
+        "spacing": 0.019537781249999997
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "heart_rim",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.19
+      },
+      "style": {
+        "color": "#ffefc9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0135915,
+        "spacing": 0.015630225
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "pentagram",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.1
+          ],
+          [
+            0.6465637775217207,
+            0,
+            0.8899186938124422
+          ],
+          [
+            -1.046162167924669,
+            0,
+            -0.339918693812442
+          ],
+          [
+            1.0461621679246689,
+            0,
+            -0.33991869381244255
+          ],
+          [
+            -0.6465637775217201,
+            0,
+            0.8899186938124425
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ed5b79",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0226525,
+        "spacing": 0.02038725
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "pentagon",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.1
+          ],
+          [
+            1.0461621679246689,
+            0,
+            -0.3399186938124422
+          ],
+          [
+            0.6465637775217207,
+            0,
+            0.8899186938124422
+          ],
+          [
+            -0.6465637775217203,
+            0,
+            0.8899186938124424
+          ],
+          [
+            -1.046162167924669,
+            0,
+            -0.339918693812442
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffb766",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0135915,
+        "spacing": 0.015630225
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "inner_decagon",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -0.56
+          ],
+          [
+            0.329159741283785,
+            0,
+            -0.45304951684997063
+          ],
+          [
+            0.532591649125286,
+            0,
+            -0.17304951684997058
+          ],
+          [
+            0.5325916491252861,
+            0,
+            0.17304951684997052
+          ],
+          [
+            0.32915974128378506,
+            0,
+            0.4530495168499706
+          ],
+          [
+            6.858022075225179e-17,
+            0,
+            0.56
+          ],
+          [
+            -0.32915974128378495,
+            0,
+            0.4530495168499707
+          ],
+          [
+            -0.532591649125286,
+            0,
+            0.17304951684997066
+          ],
+          [
+            -0.5325916491252861,
+            0,
+            -0.17304951684997047
+          ],
+          [
+            -0.3291597412837851,
+            0,
+            -0.4530495168499706
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffefc9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0135915,
+        "spacing": 0.015630225
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "alchemy_marks",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -0.94
+          ],
+          [
+            0.08950445724547343,
+            0,
+            -1.1164179110589338
+          ],
+          [
+            -0.08950445724547343,
+            0,
+            -1.1164179110589338
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffefc9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0135915,
+        "spacing": 0.015630225
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 10
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.075,
+        "count": 141
+      },
+      "style": {
+        "color": "#ffefc9",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "size": 0.012
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.045,
+          "cycles": 2
+        }
+      ]
+    },
+    {
+      "id": "stardust",
+      "geometry": {
+        "type": "disk",
+        "radius": 1.24,
+        "inner_radius": 0.42,
+        "count": 353
+      },
+      "style": {
+        "color": "#ed5b79",
+        "opacity": 0.45,
+        "glow": 0.0,
+        "size": 0.006
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    }
+  ]
+}

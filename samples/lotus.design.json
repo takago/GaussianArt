@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "title": "Lotus seal",
+  "description": "Parametric circle; literal inscription preserved.",
+  "seed": 42,
+  "duration": 16,
+  "layers": [
+    {
+      "id": "rim_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.98
+      },
+      "style": {
+        "color": "#ffd36b",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.02330768,
+        "spacing": 0.02208096
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "rim_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.92
+      },
+      "style": {
+        "color": "#f5f5ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.009813760000000001,
+        "spacing": 0.011285824
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.83
+      },
+      "style": {
+        "color": "#ffd36b",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01594736,
+        "spacing": 0.018339464
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_inner",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.35
+      },
+      "style": {
+        "color": "#ffd36b",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01717408,
+        "spacing": 0.019750192
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.28
+      },
+      "style": {
+        "color": "#8cddff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01104048,
+        "spacing": 0.012696551999999998
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.0,
+            0,
+            -1.87
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#f5f5ff",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.009813760000000001,
+        "spacing": 0.011285824
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 48
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "diamonds",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.04724507827880631,
+            0,
+            -1.889409405761078
+          ],
+          [
+            0.0,
+            0,
+            -1.84
+          ],
+          [
+            -0.04724507827880631,
+            0,
+            -1.889409405761078
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffd36b",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01349392,
+        "spacing": 0.015518007999999998
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 12
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inscription",
+      "geometry": {
+        "type": "text",
+        "text": "南無阿弥陀仏",
+        "font": "serif_jp",
+        "layout": "circular",
+        "plane": "xz",
+        "radius": 1.59,
+        "size": 0.3081037667977037,
+        "tracking": 0.065,
+        "depth": 0.008,
+        "sampling": "fill",
+        "count": 635
+      },
+      "style": {
+        "color": "#ffd36b",
+        "opacity": 0.9,
+        "glow": 0.38
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 5
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_halo",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.16
+      },
+      "style": {
+        "color": "#8cddff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.0184008,
+        "spacing": 0.02116092
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "heart_rim",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.19
+      },
+      "style": {
+        "color": "#f5f5ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01472064,
+        "spacing": 0.016928736
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "lotus_outer",
+      "geometry": {
+        "type": "bezier",
+        "points": [
+          [
+            0,
+            0,
+            -0.0
+          ],
+          [
+            -0.38,
+            0,
+            -0.45780000000000004
+          ],
+          [
+            -0.20900000000000002,
+            0,
+            -0.8502000000000001
+          ],
+          [
+            0,
+            0,
+            -1.09
+          ],
+          [
+            0.20900000000000002,
+            0,
+            -0.8502000000000001
+          ],
+          [
+            0.38,
+            0,
+            -0.45780000000000004
+          ],
+          [
+            0,
+            0,
+            -0.0
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#8cddff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01717408,
+        "spacing": 0.019750192
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 12
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "lotus_inner",
+      "geometry": {
+        "type": "bezier",
+        "points": [
+          [
+            0,
+            0,
+            -0.0
+          ],
+          [
+            -0.27,
+            0,
+            -0.3192
+          ],
+          [
+            -0.14850000000000002,
+            0,
+            -0.5928
+          ],
+          [
+            0,
+            0,
+            -0.76
+          ],
+          [
+            0.14850000000000002,
+            0,
+            -0.5928
+          ],
+          [
+            0.27,
+            0,
+            -0.3192
+          ],
+          [
+            0,
+            0,
+            -0.0
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#f5f5ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.01717408,
+        "spacing": 0.019750192
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 8
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.075,
+        "count": 130
+      },
+      "style": {
+        "color": "#f5f5ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "size": 0.012
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.045,
+          "cycles": 2
+        }
+      ]
+    },
+    {
+      "id": "stardust",
+      "geometry": {
+        "type": "disk",
+        "radius": 1.24,
+        "inner_radius": 0.42,
+        "count": 326
+      },
+      "style": {
+        "color": "#8cddff",
+        "opacity": 0.45,
+        "glow": 0.0,
+        "size": 0.006
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    }
+  ]
+}

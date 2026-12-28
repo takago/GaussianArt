@@ -2,7 +2,7 @@
 
 **想像を，動く3次元Gaussianアートへ．**
 
-[English](README.md) · [リリース](https://github.com/takago/GaussianArt/releases) · [設計仕様](docs/DESIGN.md) · [Generator API](docs/GENERATOR-API.md)
+[English](README.md) · [リリース](https://github.com/takago/GaussianArt/releases) · [設計仕様](docs/DESIGN.md) · [Generation API](docs/GENERATOR-API.md)
 
 ![MIT License](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue) ![CPU](https://img.shields.io/badge/generation-CPU-green) ![GLB and SPZ](https://img.shields.io/badge/output-GLB%20%7C%20SPZ-blue)
 
@@ -10,7 +10,9 @@ GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔
 
 画像から3D形状を復元したり，ニューラル表現を最適化したりするのではなく，LLMが作品を構造化JSONとして設計し，GaussianArtがCPU上でその設計をGaussian形状とアニメーションに変換します．拡散モデル，学習，3D最適化は不要です．手動設計ではLLMも不要です（外部LLMの推論に必要な計算資源は別です）．
 
-**v0.1.2の新機能：** `.env`の自動読み込みと，`GS_ART_OVERWRITE=1`による出力の上書き設定．CLIで生成する際に`source .env`は不要です．
+**v0.1.3の新機能：** 円周文字を自動配置する6種類の魔法陣，任意のLLM演出，生成済み7作品，一括Plannerへの統一，Generation APIの拡張．
+
+**v0.1.2からの機能：** `.env`の自動読み込みと，`GS_ART_OVERWRITE=1`による出力の上書き設定．CLIで生成する際に`source .env`は不要です．
 
 ## どのような作品を作れるか
 
@@ -26,6 +28,10 @@ GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔
 
 7作品の設計データを同梱しています．これらはLLMが選択するテンプレートではなく，編集可能な独立した設計例です．`make demo`でLLMを使わずにGLBを生成できます．
 
+## すぐに鑑賞できる作品集
+
+リポジトリとソースアーカイブの[samples/](samples/README.md)に，標準品質のアニメーション付きGLBを7作品同梱しています．対応ViewerがあればPython・LLM・フォントの導入は不要です．6種類の魔法陣と研究室ロゴの設計JSON，SHA-256一覧も付属します．高品質版はローカルで再生成できます．
+
 ## 特徴
 
 - **自然言語から3D生成**：OpenAI互換APIを通じてローカルまたはクラウドのLLMを利用し，新規設計や作品の修正が可能．
@@ -34,7 +40,7 @@ GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔
 - **色彩と動き**：色勾配，半透明の光輪，回転・公転・上下運動・脈動・明示的なループキーフレーム．
 - **編集可能な設計**：JSONの保存・編集・オフライン再生成，シード付きサンプリング．
 - **制約付き生成**：設計とGaussian数上限を検証し，LLMが生成する任意のプログラムは実行しない．
-- **柔軟な利用方法**：CLI，Python API，独立HTTP Generator API，Docker構成．
+- **柔軟な利用方法**：CLI，Python API，独立したGeneration API，Docker構成．
 
 ## システム構成
 
@@ -146,25 +152,18 @@ gaussianart generate --design output/stars.glb.design.json --output output/stars
 
 既定では既存ファイルを保護します．繰り返し同名で生成する場合は`.env`に`GS_ART_OVERWRITE=1`を設定するか，その都度`--force`を指定してください．設計JSON・レポートも更新されます．`--no-overwrite`で設定にかかわらず既存ファイルを保護できます．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
 
-## 段階生成とストリーミング（v0.1.1）
+## 一括設計とストリーミング
 
-長いJSONの生成が苦手なローカルLLMでは，段階生成とSSE通信を試してください．
-
-以下を`.env`に記入します．
+作品全体の設計を一度に生成・検証し，設計の検証に失敗した場合だけ回数制限付きで修正を要求します．レイヤごとの分割生成や自動切り替えは行いません．SSEで進捗と計測情報を確認できます．
 
 ```dotenv
-GS_ART_LLM_PLANNING_MODE=staged
 GS_ART_LLM_STREAM=1
 GS_ART_LLM_TRACE=1
 # JSON modeに非対応の場合
 GS_ART_LLM_RESPONSE_MODE=prompt
 ```
 
-- `direct`（既定）：作品全体の設計を一括生成・検証します．
-- `staged`：全体構想を作成し，各レイヤを個別に生成・検証します．失敗したレイヤだけを再生成し，IDとGaussian予算はPython側で管理します．
-- `auto`：一括生成を先に試し，設計検証の再試行上限到達や出力打ち切りの場合に段階生成へ切り替えます．
-
-SSEは明示的に有効化します．進捗と計測情報を記録し，推論テキストは出力しません．段階生成は最大8レイヤの新規作品に対応し，既存作品の修正は従来方式です．通信回数が増えて時間がかかる場合もあります．実LLMでの成功率改善は未測定です．詳細は[段階生成](docs/STAGED-PLANNING.md)と[ストリーミング](docs/STREAMING.md)を参照してください．
+v0.1.3から一括設計（direct）に統一しました．既存の`.env`から`GS_ART_LLM_PLANNING_MODE`を削除できます．旧値`staged`，`auto`は警告を表示してdirectとして扱います．レポートの`planning_mode: direct`は互換性のため維持します．詳細は[LLM設定](docs/LLM.md)と[ストリーミング](docs/STREAMING.md)を参照してください．
 
 ## 立体文字・魔法陣・ロゴ
 
@@ -231,7 +230,7 @@ result = plan_design("回転する星の王冠", planner, motion="animated")
 write_glb(result.scene, "stars.glb")
 ```
 
-## 独立HTTP Generator API
+## GaussianArt Generation Service
 
 GaussianArtはBearer認証，ジョブキュー，キャンセル，結果取得，SHA-256情報を備えた独立サービスとして起動できます．CLIと同じ生成エンジンを使用します．
 
@@ -264,6 +263,8 @@ curl -fsS "$BASE/v1/jobs/$JOB/result" -H "Authorization: Bearer $GS_GENERATOR_KE
 
 動的モデルはGLBを返します．静的モデル`gaussianart-static`はSPZバインディングが導入されている場合のみ公開されます．取得した結果のサイズとSHA-256をジョブ情報と照合してください．ジョブは揮発性で生成ワーカーは1つです．信頼できるネットワーク内での利用を想定し，インターネットへの直接公開は想定していません．
 
+魔法陣生成には `gaussianart-circle-animated` と（SPZ導入時）`gaussianart-circle-static` を利用できます．`style`，`text`，任意の `center_text`，`repeat` を指定します．`prompt` を省略すればLLMを使用しません．LLM URLとモデル名を両方空欄にすれば魔法陣専用サービスとして起動します．推論レベル `GS_ART_LLM_REASONING_EFFORT` を含むLLM設定は`.env`で管理し，ジョブ単位では変更できません．サービスの設定変更後は再起動してください．詳細は[Generation API](docs/GENERATOR-API.md)と[サービスガイド](docs/SERVICE.md)を参照してください．WebUI・作品管理・配信はGaussianSplat-Server側の役割です．新モデルのServer連携は別途対応します．
+
 ### Docker
 
 CPU用DockerfileとCompose構成を同梱しています．同じ`.env`を利用し，LLM接続先にはコンテナ内から到達できるアドレスを指定します．
@@ -281,7 +282,7 @@ docker compose logs -f gaussianart
 | プロジェクト | 役割 |
 | --- | --- |
 | [GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet) | Linux・QuestでのGaussian描画・鑑賞 |
-| [GaussianSplat-Server](https://github.com/takago/GaussianSplat-Server) | コンテンツ管理・配信．テキスト・GLB Generator API拡張による連携を想定 |
+| [GaussianSplat-Server](https://github.com/takago/GaussianSplat-Server) | コンテンツ管理・配信．テキスト・GLB Generation API拡張による連携を想定 |
 
 GaussianArtの生成エンジンは両プロジェクトから独立しています．Serverとの連携には対応する拡張が必要であり，統合動作は未検証です．
 
@@ -303,9 +304,28 @@ GaussianArtは抽象芸術や空間文字などの手続き的生成を対象と
 - [LLM設定・API](docs/LLM.md)
 - [文字生成](docs/TEXT.md)
 - [サービスガイド](docs/SERVICE.md)
-- [Generator API仕様](docs/GENERATOR-API.md)
+- [Generation API仕様](docs/GENERATOR-API.md)
 - [検証記録](docs/VERIFICATION.md)
 
 ## ライセンス
 
 [MIT](LICENSE)．
+
+## パラメトリック魔法陣（v0.1.3 開発版）
+
+`circle` は自由生成の `generate` とは別の，文字と構造を確定的に配置するモードです．LLMは不要です．
+
+```bash
+gaussianart circle --style lotus --text '南無阿弥陀仏' --quality high --output output/amida.glb
+```
+
+スタイルは `lotus`（蓮華），`summoning`（六芒星），`celestial`（立体光輪），`oriental`（陰陽・八卦風），`cyber`（電子回路風），`alchemy`（五芒星）です．文字の反復とサイズはフォントの字幅から自動計算します．`--repeat N`（1〜64）は明示指定です．帯に収まらない指定はエラーになります．中央文字は `--center-text` で追加できます（短い文字向け）．`--seed` の既定値は42です．
+
+```bash
+gaussianart circle --style celestial --text 'TAKAGO LABORATORY' --center-text '鷹合研究室' --output output/lab.glb
+gaussianart circle --style lotus --text '南無阿弥陀仏' --prompt '黄金と青白い光，ゆっくり回転' --output output/amida-theme.glb
+```
+
+`--prompt` を指定した場合のみ，既存の `.env` 設定でLLMに配色（3色），静的な光輪の強さ，周期，回転方向，拡大縮小による脈動を問い合わせます．LLMは文字列や幾何学構造を変更できません．不正な応答は既定の試行回数まで再試行し，失敗時は既存作品を保持します．光の強度を時間変化させるアニメーションではありません．
+
+出力は従来と同じGLB（既定は16秒のループ）と `.design.json` / `.report.json` です．静止SPZには `--motion static` が必要です．`--quality high`（既定）または `ultra` を推奨します．`draft` は細部を省略します．通常の設計JSONとして再コンパイルできます．全6種類の生成は `bash tools/circle-examples.sh` で実行できます．上書きは従来どおり `GS_ART_OVERWRITE=1` または `--force` を使用します．Generation APIからも同じ魔法陣を生成できます．

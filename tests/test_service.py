@@ -41,7 +41,9 @@ def test_contract_and_real_mock_http():
             assert c.get('/health').json()=={'status':'ok'}
             assert c.get('/v1/info').status_code==401
             info=c.get('/v1/info',headers=AUTH).json(); assert info['api']=='gaussiansplat.generator.v1'
-            assert {'id':'gaussianart-animated','kind':'object','input':'text','format':'glb','mock':False,'noncommercial':False} in info['models']
+            legacy=next(m for m in info['models'] if m['id']=='gaussianart-animated')
+            assert {k:v for k,v in legacy.items() if k!='parameters'}=={'id':'gaussianart-animated','kind':'object','input':'text','format':'glb','mock':False,'noncommercial':False}
+            assert legacy['parameters']['prompt']['required'] is True
             assert c.get('/v1/models',headers=AUTH).json()['items']==info['models']
             f=fields(seed='7'); r=c.post('/v1/jobs',files={k:(None,v) for k,v in f.items()},headers=AUTH); assert r.status_code==202,r.text
             s=poll(c,f['job_id']); assert s['status']=='completed',s

@@ -4,6 +4,7 @@ import json
 from http.client import HTTPException
 import ssl
 import sys
+import warnings
 from time import perf_counter
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -15,14 +16,13 @@ from .export import spz_attributes
 MAX_RESPONSE = 1024 * 1024
 MAX_PROMPT = 16 * 1024
 MODES = ('json_object', 'prompt', 'json_schema')
-PLANNING_MODES = ('direct', 'staged', 'auto')
 EFFORTS = ('auto', 'none', 'low', 'medium', 'high')
 
 class PlannerError(RuntimeError):
     """A safe-to-display planner failure; never includes HTTP bodies or credentials."""
 
 class DesignAttemptsError(PlannerError):
-    """Design content was rejected; auto mode may try another strategy."""
+    """Design content was rejected after bounded whole-design repair."""
 
 class TruncatedResponse(PlannerError):
     """Provider reported an output token limit."""
@@ -69,8 +69,14 @@ class LLMConfig:
             raise PlannerError('max_tokens must be 256..65536')
         if any(type(v) is not bool for v in (self.trace,self.stream,self.stream_usage)):
             raise PlannerError('invalid trace or stream configuration')
-        if self.planning_mode not in PLANNING_MODES:
-            raise PlannerError('unsupported planning mode')
+        # Compatibility only: no alternative planning path remains.
+        if self.planning_mode in ('staged', 'auto'):
+            warnings.warn('GaussianArt: staged/auto planning was removed; using direct. '
+                          'Remove GS_ART_LLM_PLANNING_MODE from your configuration.',
+                          FutureWarning, stacklevel=2)
+            object.__setattr__(self, 'planning_mode', 'direct')
+        elif self.planning_mode != 'direct':
+            raise PlannerError('unsupported legacy planning mode')
         if self.token_field not in ('max_tokens','max_completion_tokens'):
             raise PlannerError('unsupported token limit field')
 
@@ -189,8 +195,8 @@ def _metrics(planner):
     return dict(getattr(planner,'last_metrics',{}))
 
 
-def _direct(prompt, planner, *, trace, quality='standard', output_format='glb', previous=None, motion='auto', seed=None):
-    """Plan and compile with bounded repair attempts. No files or code execution."""
+def _design_messages(prompt, *, quality, output_format, previous, motion):
+    """Build the shared whole-design request for creation and revision."""
     if previous is not None:
         validate_design(previous)
         if len(json.dumps(previous,ensure_ascii=False).encode('utf-8'))>MAX_JSON: raise DesignError('previous design exceeds 256 KiB')
@@ -202,40 +208,7 @@ def _direct(prompt, planner, *, trace, quality='standard', output_format='glb', 
     if motion=='animated': system+='\nANIMATED: positive duration and at least one actual moving layer required.'
     user={'artistic_request':prompt}
     if previous is not None: user['previous_design']=previous
-    base=[{'role':'system','content':system},{'role':'user','content':json.dumps(user,ensure_ascii=False,separators=(',',':'))}]
-    llm_time=validation_time=0.; repair=None
-    for attempt in range(1,planner.config.attempts+1):
-        messages=base if repair is None else base+[{'role':'user','content':repair}]
-        _progress(planner,'direct',attempt,'request')
-        start=perf_counter()
-        try:
-            content=planner.complete(messages)
-        except TruncatedResponse:
-            trace.append({'stage':'direct','attempt':attempt,'status':'truncated','llm_seconds':round(perf_counter()-start,6),**_metrics(planner)})
-            _progress(planner,'direct',attempt,'truncated')
-            raise
-        elapsed=perf_counter()-start; llm_time+=elapsed
-        start=perf_counter()
-        try:
-            design=parse_design(content.encode('utf-8'))
-            if seed is not None: design['seed']=seed
-            scene=compile_design(design,quality)
-            if motion=='static' and scene.animated: raise DesignError('static output cannot contain animation')
-            if motion=='animated' and not scene.animated: raise DesignError('animated output requires actual motion')
-            if output_format=='spz': spz_attributes(scene)
-            checked=perf_counter()-start; validation_time+=checked
-            trace.append({'stage':'direct','attempt':attempt,'status':'ok','llm_seconds':round(elapsed,6),'validation_seconds':round(checked,6),**_metrics(planner)})
-            _progress(planner,'direct',attempt,'ok')
-            return PlanResult(design,scene,attempt,llm_time,validation_time,'direct',tuple(trace))
-        except (DesignError, UnicodeError) as exc:
-            checked=perf_counter()-start; validation_time+=checked
-            # Bounded diagnostics only; do not echo arbitrary previous model output.
-            trace.append({'stage':'direct','attempt':attempt,'status':failure_category(exc),'llm_seconds':round(elapsed,6),'validation_seconds':round(checked,6),**_metrics(planner)})
-            _progress(planner,'direct',attempt,trace[-1]['status'])
-            diagnostic=str(exc)[:250]
-            repair='Previous response failed validation: '+json.dumps(diagnostic,ensure_ascii=True)+'. Return a complete corrected JSON object; obey the system schema and budget.'
-    raise DesignAttemptsError(f'LLM design failed validation after {planner.config.attempts} attempts ({trace[-1]["status"]})')
-
+    return [{'role':'system','content':system},{'role':'user','content':json.dumps(user,ensure_ascii=False,separators=(',',':'))}]
 
 def failure_category(exc):
     """Coarse diagnostics, without raw responses, prompts or credentials."""
@@ -247,24 +220,65 @@ def failure_category(exc):
     return 'schema_or_geometry'
 
 
+
+def _compile_response(content, *, quality, output_format, motion, seed):
+    design = parse_design(content.encode('utf-8'))
+    if seed is not None:
+        design['seed'] = seed
+    scene = compile_design(design, quality)
+    if motion == 'static' and scene.animated:
+        raise DesignError('static output cannot contain animation')
+    if motion == 'animated' and not scene.animated:
+        raise DesignError('animated output requires actual motion')
+    if output_format == 'spz':
+        spz_attributes(scene)
+    return design, scene
+
+
 def plan_design(prompt, planner, *, quality='standard', output_format='glb', previous=None, motion='auto', seed=None):
-    """Use direct or staged planning. Auto falls back only on content failure."""
+    """Generate or revise one complete design with bounded validation retries."""
     _prompt_text(prompt)
     if quality not in QUALITY or output_format not in ('spz','glb') or motion not in ('auto','static','animated'):
         raise DesignError('invalid quality, output format or motion mode')
-    if seed is not None and (type(seed) is not int or not 0<=seed<2**63): raise DesignError('invalid seed')
-    if output_format=='spz' and motion=='animated': raise DesignError('animated output requires GLB')
-    if output_format=='spz': motion='static'
-    mode=getattr(planner.config,'planning_mode','direct')
-    if mode not in PLANNING_MODES: raise PlannerError('unsupported planning mode')
-    # Revision retains the existing whole-design contract; staged creation is separate.
-    if previous is not None: mode='direct'
-    trace=[]
-    kwargs=dict(quality=quality,output_format=output_format,motion=motion,seed=seed)
-    if mode in ('direct','auto'):
+    if seed is not None and (type(seed) is not int or not 0<=seed<2**63):
+        raise DesignError('invalid seed')
+    if output_format=='spz' and motion=='animated':
+        raise DesignError('animated output requires GLB')
+    if output_format=='spz':
+        motion='static'
+    base = _design_messages(prompt, quality=quality, output_format=output_format,
+                            previous=previous, motion=motion)
+    trace = []
+    llm_time = validation_time = 0.
+    repair = None
+    for attempt in range(1, planner.config.attempts+1):
+        messages = base if repair is None else base+[{'role':'user','content':repair}]
+        _progress(planner, 'direct', attempt, 'request')
+        start = perf_counter()
         try:
-            return _direct(prompt,planner,trace=trace,previous=previous,**kwargs)
-        except (DesignAttemptsError, TruncatedResponse):
-            if mode=='direct': raise
-    from .staged import staged_design
-    return staged_design(prompt,planner,trace=trace,**kwargs)
+            content = planner.complete(messages)
+        except TruncatedResponse:
+            _progress(planner, 'direct', attempt, 'truncated')
+            raise
+        elapsed = perf_counter()-start
+        llm_time += elapsed
+        start = perf_counter()
+        try:
+            design, scene = _compile_response(content, quality=quality,
+                output_format=output_format, motion=motion, seed=seed)
+        except (DesignError, UnicodeError) as exc:
+            status = failure_category(exc)
+            # Bounded feedback to the configured model; never print raw model output.
+            diagnostic = str(exc)[:250]
+            repair = ('Previous response failed validation: '+json.dumps(diagnostic,ensure_ascii=True)
+                      +'. Return a complete corrected JSON object; obey the system schema and budget.')
+        else:
+            status = 'ok'
+        checked = perf_counter()-start
+        validation_time += checked
+        trace.append({'stage':'direct','attempt':attempt,'status':status,
+                      'llm_seconds':round(elapsed,6),'validation_seconds':round(checked,6),**_metrics(planner)})
+        _progress(planner, 'direct', attempt, status)
+        if status == 'ok':
+            return PlanResult(design, scene, attempt, llm_time, validation_time, diagnostics=tuple(trace))
+    raise DesignAttemptsError(f'LLM design failed validation after {planner.config.attempts} attempts ({trace[-1]["status"]})')

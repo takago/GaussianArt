@@ -110,3 +110,22 @@ Focused tests cover repeat generation, configuration reload and explicit CLI pre
 - Python 3.13.5, Linux: 151 passed, 1 skipped (native SPZ unavailable), 35.41 seconds. CLI reports 0.1.2.
 - All seven offline examples were compared against v0.1.1: parsed GLB JSON except `asset.generator` and all remaining binary chunks match.
 - Wheel build checked. Real LLM, Docker runtime, native SPZ and full catalogue integration were not retested. No remote publication performed here.
+
+## v0.1.3-dev3 Generation API
+
+- Full regression: 214 passed, 1 skipped (native SPZ), Python 3.13.5; root `.env` contained intentionally invalid operator LLM settings to verify test isolation.
+- API/CLI/circle subset: 85 passed. Offline circle GLB is byte-identical between CLI and API with equivalent parameters. Mock HTTP provider verifies effort override, explicit auto omission and unchanged defaults between jobs.
+- Actual Qwen/Gateway, native SPZ, Docker, GaussianSplat-Server integration and Quest rendering are not verified here.
+
+## v0.1.3-dev4 — fixed LLM settings and offline samples
+
+- Python 3.13.5: `216 passed, 1 skipped in 37.71s`, with an operator-like `.env` and inherited GaussianArt variables present; tests isolate both. Native SPZ encode remains skipped.
+- Fixed service effort (low/auto), startup snapshot, CLI dotenv reread, rejection of request-level effort and provider credential overrides, and existing API behavior covered by tests.
+- Seven standard-quality GLBs generated offline; rebuilding in the same environment reproduced all sample GLB, design JSON and manifest bytes. Sample SHA-256, GLB metadata, animation and actual Gaussian counts checked by tests.
+- Actual LLM, Docker, external viewer rendering and Server integration were not retested.
+
+## v0.1.3 — release preparation
+
+- Python 3.13.5, Linux: 216 passed, 1 skipped in 38.14s with an intentionally invalid operator-like `.env` and inherited settings. Native SPZ binding unavailable. Wheel build and CLI version 0.1.3 verified.
+- All seven shipped GLBs regenerated for the release; parsed GLB JSON excluding `asset.generator` and remaining binary chunks match dev4. Sample manifests updated and verified by the regression tests. No geometry or generation logic changed from dev4.
+- Real provider requests, Docker runtime, native SPZ, external rendering and end-to-end Server integration were not retested. No remote publication performed here.

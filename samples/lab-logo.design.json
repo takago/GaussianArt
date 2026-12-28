@@ -1,0 +1,594 @@
+{
+  "schema_version": 1,
+  "title": "Celestial seal",
+  "description": "Parametric circle; literal inscription preserved.",
+  "seed": 42,
+  "duration": 16,
+  "layers": [
+    {
+      "id": "rim_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.98
+      },
+      "style": {
+        "color": "#ffd78a",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.024622242499999995,
+        "spacing": 0.023326334999999993
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "rim_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.92
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.010367259999999998,
+        "spacing": 0.011922348999999997
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_outer",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.83
+      },
+      "style": {
+        "color": "#ffd78a",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.016846797499999996,
+        "spacing": 0.019373817124999995
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "script_inner",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.35
+      },
+      "style": {
+        "color": "#ffd78a",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.018142705,
+        "spacing": 0.020864110749999994
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_fine",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.28
+      },
+      "style": {
+        "color": "#71c7ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.011663167499999997,
+        "spacing": 0.013412642624999995
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.0,
+            0,
+            -1.87
+          ]
+        ],
+        "closed": false
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.0,
+        "width": 0.010367259999999998,
+        "spacing": 0.011922348999999997
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 48
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "diamonds",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.94
+          ],
+          [
+            0.04724507827880631,
+            0,
+            -1.889409405761078
+          ],
+          [
+            0.0,
+            0,
+            -1.84
+          ],
+          [
+            -0.04724507827880631,
+            0,
+            -1.889409405761078
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffd78a",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.014254982499999997,
+        "spacing": 0.016393229874999995
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 12
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inscription",
+      "geometry": {
+        "type": "text",
+        "text": "TAKAGO LABORATORY",
+        "font": "serif_jp",
+        "layout": "circular",
+        "plane": "xz",
+        "radius": 1.59,
+        "size": 0.3888523375315812,
+        "tracking": 0.065,
+        "depth": 0.008,
+        "sampling": "fill",
+        "count": 1605
+      },
+      "style": {
+        "color": "#ffd78a",
+        "opacity": 0.9,
+        "glow": 0.38
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 2
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "inner_halo",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.16
+      },
+      "style": {
+        "color": "#71c7ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.019438612499999997,
+        "spacing": 0.022354404374999994
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "heart_rim",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.37
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.015550889999999998,
+        "spacing": 0.017883523499999998
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "orbital_0",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.91
+      },
+      "style": {
+        "color": "#71c7ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.020734519999999996,
+        "spacing": 0.023326334999999993
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "degrees": 55
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "orbit_beads_0",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -0.88
+          ],
+          [
+            0.0,
+            0,
+            -0.94
+          ]
+        ]
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.03369359499999999,
+        "spacing": 0.023326334999999993
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 8
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "degrees": 55
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "orbital_1",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 0.99
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.020734519999999996,
+        "spacing": 0.023326334999999993
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "degrees": 65
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "orbit_beads_1",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -0.96
+          ],
+          [
+            0.0,
+            0,
+            -1.02
+          ]
+        ]
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.03369359499999999,
+        "spacing": 0.023326334999999993
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 8
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "degrees": 65
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "orbital_2",
+      "geometry": {
+        "type": "ellipse",
+        "radius": 1.07
+      },
+      "style": {
+        "color": "#71c7ff",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.020734519999999996,
+        "spacing": 0.023326334999999993
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            1,
+            0,
+            1
+          ],
+          "degrees": 75
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "orbit_beads_2",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -1.04
+          ],
+          [
+            0.0,
+            0,
+            -1.0999999999999999
+          ]
+        ]
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.03369359499999999,
+        "spacing": 0.023326334999999993
+      },
+      "repeat": {
+        "type": "radial",
+        "count": 8
+      },
+      "transform": {
+        "rotation": {
+          "axis": [
+            1,
+            0,
+            1
+          ],
+          "degrees": 75
+        }
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "celestial_star",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            0.0,
+            0,
+            -0.77
+          ],
+          [
+            0.5444722215136416,
+            0,
+            0.5444722215136416
+          ],
+          [
+            -0.77,
+            0,
+            1.414467053015193e-16
+          ],
+          [
+            0.5444722215136415,
+            0,
+            -0.5444722215136417
+          ],
+          [
+            2.828934106030386e-16,
+            0,
+            0.77
+          ],
+          [
+            -0.5444722215136423,
+            0,
+            -0.5444722215136408
+          ],
+          [
+            0.77,
+            0,
+            -4.243401159045579e-16
+          ],
+          [
+            -0.5444722215136417,
+            0,
+            0.5444722215136415
+          ]
+        ],
+        "closed": true
+      },
+      "style": {
+        "color": "#ffd78a",
+        "opacity": 0.9,
+        "glow": 0.38,
+        "width": 0.015550889999999998,
+        "spacing": 0.017883523499999998
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    },
+    {
+      "id": "center_text",
+      "geometry": {
+        "type": "text",
+        "text": "鷹合研究室",
+        "font": "serif_jp",
+        "plane": "xz",
+        "size": 0.1064638783269962,
+        "depth": 0.024,
+        "count": 887
+      },
+      "style": {
+        "color": "#fff6de",
+        "opacity": 0.9,
+        "glow": 0.38
+      },
+      "animation": [
+        {
+          "type": "pulse",
+          "amplitude": 0.045,
+          "cycles": 2
+        }
+      ]
+    },
+    {
+      "id": "stardust",
+      "geometry": {
+        "type": "disk",
+        "radius": 1.24,
+        "inner_radius": 0.42,
+        "count": 308
+      },
+      "style": {
+        "color": "#71c7ff",
+        "opacity": 0.45,
+        "glow": 0.0,
+        "size": 0.006
+      },
+      "animation": [
+        {
+          "type": "spin",
+          "turns": -1
+        }
+      ]
+    }
+  ]
+}

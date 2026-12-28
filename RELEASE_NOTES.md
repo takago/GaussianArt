@@ -1,21 +1,19 @@
-# GaussianArt v0.1.2
+# GaussianArt v0.1.3
 
 ## Highlights
 
-- Automatically read the current working directory's `.env` on every CLI invocation that generates artwork, and on service startup. Defined GaussianArt keys in the file take precedence over inherited environment variables; absent keys fall back to the environment.
-- Select a different configuration with `--env-file PATH`, or use inherited environment variables only with `--no-env-file`. Dotenv data is parsed without shell execution or interpolation.
-- Set `GS_ART_OVERWRITE=1` in `.env` to replace existing regular output files, including the design and report sidecars for LLM-generated artwork. No overwrite by default; `--force` and `--no-overwrite` explicitly override the configuration.
-- Stage outputs before publication. Failed generation before publication preserves the previous artwork. Input files, directories and symlinks remain protected. Replacement is atomic per file, not a multi-file transaction.
-- Updated bilingual README, configuration example and service/LLM documentation. Existing direct/staged/auto planning, SSE streaming, geometry, animation and Generator API remain unchanged.
+- Six parametric magic circle styles: lotus, summoning, celestial, oriental, cyber and alchemy. Fit exact circular inscriptions automatically; optional center text and bounded LLM themes. Offline generation needs no LLM.
+- Simplify freeform generation and revision to one whole-design planner. Remove staged and auto fallback; preserve bounded validation/retries, SSE and cancellation. Legacy planning mode values normalize to direct with a warning.
+- Extend the GaussianArt Generation API with circle SPZ/GLB models and discoverable parameter descriptions. Existing freeform model IDs, paths, protocol identifier, authentication and result hashing are retained. An offline circle-only service is supported.
+- LLM connection, model, credentials and reasoning effort are configured only by the operator; no job-level overrides. CLI rereads `.env`, service uses a startup snapshot.
+- Seven ready-to-view standard-quality animated GLBs with design JSON and SHA-256 inventory in the source checkout/archive and separate sample ZIP. Offline rebuild tool included; fonts are not bundled. Samples are not part of the wheel or service container.
 
-## Upgrade
+## Upgrade from v0.1.2
 
-Install the updated package (`python -m pip install -e '.[service,test]'` from a checkout). The new python-dotenv dependency is installed automatically. Keep your existing `.env`; no `source .env` is needed for the CLI or native service. To enable repeated generation using the same output name, add `GS_ART_OVERWRITE=1`.
+Install the updated package, retain `.env` and remove obsolete `GS_ART_LLM_PLANNING_MODE` (legacy values still accepted). Restart the Generation Service. New circle model IDs and parameter metadata need corresponding GaussianSplat-Server support; this release does not change that repository. No WebUI, catalogue or distribution API is added to GaussianArt.
 
-Restart a running service after changing its configuration. External tools such as curl still require their own environment variables. See docs/LLM.md and docs/SERVICE.md.
+```bash
+gaussianart circle --style lotus --text '南無阿弥陀仏' --quality high --output output/amida.glb
+```
 
-## Verification and limitations
-
-- Python 3.13.5 on Linux: 151 passed, 1 skipped (native SPZ encoder unavailable).
-- All seven offline example GLBs match v0.1.1 in parsed JSON apart from `asset.generator`, and in binary chunks.
-- Wheel build and release metadata checked. Real LLM, native SPZ encoding, Docker runtime and full catalogue integration were not retested.
+See [README](README.md), [日本語 README](README.ja.md), [circle documentation](docs/CIRCLE.md), [Generation API](docs/GENERATOR-API.md) and [sample collection](samples/README.md).

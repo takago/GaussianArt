@@ -1,0 +1,139 @@
+{
+  "generator": "0.1.3",
+  "quality": "standard",
+  "items": [
+    {
+      "id": "lotus",
+      "style": "lotus",
+      "text": "南無阿弥陀仏",
+      "center_text": null,
+      "seed": 42,
+      "gaussian_count": 19536,
+      "duration": 16.0,
+      "files": {
+        "lotus.glb": {
+          "bytes": 1434768,
+          "sha256": "78722d6761f1b3e01bab59ad472c216a8dc64b4b14004f2325f4418fb532f455"
+        },
+        "lotus.design.json": {
+          "bytes": 7818,
+          "sha256": "2bdfd73f1d6e5c2ccf45460eec8fdd7d34bbe0ff633c5e0c1d473682bdcf8219"
+        }
+      }
+    },
+    {
+      "id": "summoning",
+      "style": "summoning",
+      "text": "南無阿弥陀仏",
+      "center_text": null,
+      "seed": 42,
+      "gaussian_count": 19500,
+      "duration": 16.0,
+      "files": {
+        "summoning.glb": {
+          "bytes": 1436080,
+          "sha256": "f4cc6a21d0385136c0612467afbc1ae9285ff1cb35a365f39ed866dece635483"
+        },
+        "summoning.design.json": {
+          "bytes": 8666,
+          "sha256": "970c4697d45c1d7d46feb1e663e7f9b9c74f340c534322903140b2ab7023dd8e"
+        }
+      }
+    },
+    {
+      "id": "celestial",
+      "style": "celestial",
+      "text": "南無阿弥陀仏",
+      "center_text": null,
+      "seed": 42,
+      "gaussian_count": 19505,
+      "duration": 16.0,
+      "files": {
+        "celestial.glb": {
+          "bytes": 1442544,
+          "sha256": "72ba13515f0f128a863eb9a17d9784abe7c5c3ddefbe68fb0d96b2231f20a53b"
+        },
+        "celestial.design.json": {
+          "bytes": 10902,
+          "sha256": "6ed453d1897bd3415dc844d206d5f90e5bb4d2af18c3b6ada92cf866e4469d79"
+        }
+      }
+    },
+    {
+      "id": "oriental",
+      "style": "oriental",
+      "text": "南無阿弥陀仏",
+      "center_text": null,
+      "seed": 42,
+      "gaussian_count": 18700,
+      "duration": 16.0,
+      "files": {
+        "oriental.glb": {
+          "bytes": 1427676,
+          "sha256": "e03fdd683d476cf790e672144713aea457ba2fa982c37235de3064bef738df90"
+        },
+        "oriental.design.json": {
+          "bytes": 26008,
+          "sha256": "60a45d47dfc329e43638aad1e5899356ad47466388d6ad0bd7d6b54bbf2f440f"
+        }
+      }
+    },
+    {
+      "id": "cyber",
+      "style": "cyber",
+      "text": "南無阿弥陀仏",
+      "center_text": null,
+      "seed": 42,
+      "gaussian_count": 19240,
+      "duration": 16.0,
+      "files": {
+        "cyber.glb": {
+          "bytes": 1417360,
+          "sha256": "829339b913554406d8fe890925477784bbcbfbd79d4e81969030e9bce0c38219"
+        },
+        "cyber.design.json": {
+          "bytes": 7992,
+          "sha256": "a881b64a70cac511d954717ae5062e883828264bb61782efb6c9a514950adf82"
+        }
+      }
+    },
+    {
+      "id": "alchemy",
+      "style": "alchemy",
+      "text": "南無阿弥陀仏",
+      "center_text": null,
+      "seed": 42,
+      "gaussian_count": 19519,
+      "duration": 16.0,
+      "files": {
+        "alchemy.glb": {
+          "bytes": 1437476,
+          "sha256": "8dce4cc5bdb44891f6196f98308f9c80c88fa4e2eecc672c6aaecc7d29236809"
+        },
+        "alchemy.design.json": {
+          "bytes": 9662,
+          "sha256": "1fab7569b7f02cfc5af8a987dd8bfec46d24d271308680add522ab4f7cd6c583"
+        }
+      }
+    },
+    {
+      "id": "lab-logo",
+      "style": "celestial",
+      "text": "TAKAGO LABORATORY",
+      "center_text": "鷹合研究室",
+      "seed": 42,
+      "gaussian_count": 19522,
+      "duration": 16.0,
+      "files": {
+        "lab-logo.glb": {
+          "bytes": 1443780,
+          "sha256": "9c5b9dd45edf49b2b8f0a7c92c6addc4a599437c6659d4fa76005fed7d5cce57"
+        },
+        "lab-logo.design.json": {
+          "bytes": 11165,
+          "sha256": "f6b9c78676def457d2906e40671e812a40d887a33f0261d5747cad1b376c47ec"
+        }
+      }
+    }
+  ]
+}
