@@ -22,10 +22,9 @@ chmod 600 .env
 printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
 ```
 
-LLMのURL，モデルID，キー等を編集し，起動します．
+LLMのURL，モデルID，キー等を編集し，起動します．カレントディレクトリの`.env`を起動時に読み込み，定義済みの設定は環境変数より優先します．変更後は再起動してください．`--env-file PATH`と`--no-env-file`も利用できます．curl試験はシェル変数を使用するため別途読み込みます．
 
 ```sh
-set -a; source .env; set +a
 gaussianart-serve --host 127.0.0.1 --port 8103
 ```
 

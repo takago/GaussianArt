@@ -10,6 +10,8 @@ GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔
 
 画像から3D形状を復元したり，ニューラル表現を最適化したりするのではなく，LLMが作品を構造化JSONとして設計し，GaussianArtがCPU上でその設計をGaussian形状とアニメーションに変換します．拡散モデル，学習，3D最適化は不要です．手動設計ではLLMも不要です（外部LLMの推論に必要な計算資源は別です）．
 
+**v0.1.2の新機能：** `.env`の自動読み込みと，`GS_ART_OVERWRITE=1`による出力の上書き設定．CLIで生成する際に`source .env`は不要です．
+
 ## どのような作品を作れるか
 
 | サンプル | 内容 | 設計データ |
@@ -112,11 +114,9 @@ GS_ART_LLM_RESPONSE_MODE=json_object
 GS_ART_LLM_REASONING_EFFORT=auto
 ```
 
-```bash
-set -a; source .env; set +a
-```
+実行するたびにカレントディレクトリの`.env`を読み直します．記載された設定は環境変数より優先されます．`--env-file PATH`で別ファイルを指定でき，`--no-env-file`で環境変数のみを使用できます．
 
-URLにはAPIプレフィックス（通常`/v1`）を含め，`/chat/completions`は含めません．JSON mode非対応のLLMでは`GS_ART_LLM_RESPONSE_MODE=prompt`に変更して再度環境変数を読み込みます．`json_schema`モードの対応状況は接続先に依存します．`reasoning_effort=auto`ではパラメータを送信しません．APIキーをGitに登録しないでください．TLS，タイムアウトなどは[LLM設定](docs/LLM.md)を参照してください．
+URLにはAPIプレフィックス（通常`/v1`）を含め，`/chat/completions`は含めません．JSON mode非対応のLLMでは`GS_ART_LLM_RESPONSE_MODE=prompt`に変更します．`json_schema`モードの対応状況は接続先に依存します．`reasoning_effort=auto`ではパラメータを送信しません．APIキーをGitに登録しないでください．TLS，タイムアウトなどは[LLM設定](docs/LLM.md)を参照してください．
 
 ### 2．動く立体芸術作品を作る
 
@@ -144,18 +144,20 @@ gaussianart revise \
 gaussianart generate --design output/stars.glb.design.json --output output/stars-offline.glb
 ```
 
-既存ファイルを上書きする場合は明示的に`--force`を指定します．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
+既定では既存ファイルを保護します．繰り返し同名で生成する場合は`.env`に`GS_ART_OVERWRITE=1`を設定するか，その都度`--force`を指定してください．設計JSON・レポートも更新されます．`--no-overwrite`で設定にかかわらず既存ファイルを保護できます．指示文や設計データの公開時には個人情報等が含まれていないことを確認してください．
 
 ## 段階生成とストリーミング（v0.1.1）
 
 長いJSONの生成が苦手なローカルLLMでは，段階生成とSSE通信を試してください．
 
-```bash
-export GS_ART_LLM_PLANNING_MODE=staged
-export GS_ART_LLM_STREAM=1
-export GS_ART_LLM_TRACE=1
+以下を`.env`に記入します．
+
+```dotenv
+GS_ART_LLM_PLANNING_MODE=staged
+GS_ART_LLM_STREAM=1
+GS_ART_LLM_TRACE=1
 # JSON modeに非対応の場合
-export GS_ART_LLM_RESPONSE_MODE=prompt
+GS_ART_LLM_RESPONSE_MODE=prompt
 ```
 
 - `direct`（既定）：作品全体の設計を一括生成・検証します．
@@ -238,9 +240,10 @@ python -m pip install -e '.[service]'
 # 前述の手順で.envにLLM接続情報を設定する．
 # GS_GENERATOR_KEYが未設定の場合に一度だけ専用キーを生成する．
 printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
-set -a; source .env; set +a
 gaussianart-serve --host 127.0.0.1 --port 8103
 ```
+
+サービスは起動時に設定を読み込みます．変更後はサービスを再起動してください．以下のcurl試験のみシェル変数の読み込みが必要です．
 
 別の端末で同じディレクトリに移動し，仮想環境を有効にして実行します．
 

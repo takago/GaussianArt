@@ -1,16 +1,16 @@
 # LLM SSE streaming — v0.1.1
 
-Works with direct, staged and auto planning (including direct revision). No new runtime dependencies. CLI and service share the same transport. Generator API clients still submit/poll/download jobs; the Generator API itself does not emit SSE.
+Works with direct, staged and auto planning (including direct revision). The transport itself uses the standard library. CLI and service share the same transport. Generator API clients still submit/poll/download jobs; the Generator API itself does not emit SSE.
 
 ## Configuration
 
-After sourcing your existing `.env`, or add these settings to it:
+Set these values in `.env` (or export them with `--no-env-file` on the CLI):
 
-```sh
-export GS_ART_LLM_STREAM=1
-export GS_ART_LLM_TRACE=1
+```dotenv
+GS_ART_LLM_STREAM=1
+GS_ART_LLM_TRACE=1
 # Optional: ask the provider to include token usage, only if supported.
-# export GS_ART_LLM_STREAM_USAGE=1
+# GS_ART_LLM_STREAM_USAGE=1
 ```
 
 `GS_ART_LLM_STREAM=0` is the default, preserving the prior behavior. Both stream flags accept 0/1 or true/false. Stream mode sends `stream:true` and `Accept: text/event-stream`. Usage requests are opt-in (`stream_options: {include_usage:true}`); no automatic fallback or duplicate paid request if the provider rejects an option. Response modes, reasoning effort, TLS verification, token caps, and repair policy remain unchanged.

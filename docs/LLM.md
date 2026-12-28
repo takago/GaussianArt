@@ -1,10 +1,10 @@
 # LLM planner
 
-The independent Core still accepts local design JSON without network access. The planner uses the Python standard library to call an operator-configured OpenAI-compatible `/chat/completions` endpoint. No new runtime packages; no SDK, GPU, model downloads, tool calls, shell or generated code. The API prefix (usually `/v1`) is part of the base URL.
+The independent Core still accepts local design JSON without network access. The planner uses the Python standard library to call an operator-configured OpenAI-compatible `/chat/completions` endpoint. The dotenv parser is used for configuration; no SDK, GPU, model downloads, tool calls, shell or generated code. The API prefix (usually `/v1`) is part of the base URL.
 
 ## Configuration
 
-Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit model and endpoint, and export with `set -a; source .env; set +a`. The CLI does not automatically read `.env`. Never commit keys. Local services that do not require a key may leave it empty. Remote HTTP requires `GS_ART_LLM_ALLOW_HTTP=1` and is only for an isolated development network. HTTPS verifies certificates; a private CA may be specified with `GS_ART_LLM_CA_FILE`. No automatic redirects or environment proxy usage. No arbitrary endpoint supplied by a model.
+Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit model and endpoint, and run the CLI directly. Each LLM CLI invocation and default `LLMConfig.from_env()` reads only the current directory’s `.env`, with defined project keys overriding inherited environment variables (missing keys fall back to the environment). Use `--env-file PATH` or `--no-env-file` on the CLI to select a different file or bypass it. Explicit `LLMConfig.from_env(mapping)` uses only that mapping. The service reads one snapshot at startup; restart after changes. Values are parsed as data without shell execution or interpolation. Never commit keys. Local services that do not require a key may leave it empty. Remote HTTP requires `GS_ART_LLM_ALLOW_HTTP=1` and is only for an isolated development network. HTTPS verifies certificates; a private CA may be specified with `GS_ART_LLM_CA_FILE`. No automatic redirects or environment proxy usage. No arbitrary endpoint supplied by a model.
 
 | Environment variable | Default / behavior |
 | --- | --- |
@@ -32,7 +32,7 @@ gaussianart generate --prompt 'A still abstract sculpture' --output output/sculp
 
 `--prompt-file` accepts UTF-8 text instead of `--prompt`. `--motion auto` is default; `static` or `animated` forces the relevant constraint. SPZ always requires static and the separately installed encoder. A GLB may be static or animated. `--quality` sets a hard point limit; not an automatic detail reduction. The planner does not select existing examples. Revision sends the previous complete design and requests a new complete design; preservation of requested unchanged details is best effort, not a semantic guarantee. Saved designs can be edited/recompiled offline using `generate --design`.
 
-For LLM generation `art.glb`, `art.glb.design.json` and `art.glb.report.json` are produced. Report includes the original prompt, model, response mode, attempt count, generation/validation/export time and file metadata, not the API key, URL or raw model reasoning. Prompts and generated designs can contain private data; only share them deliberately. All three files are staged before publication; individual file creation/replacement is atomic, not a multi-file transaction. No overwrite without `--force`; use new names for revisions. A process crash or failed forced replacement can leave a partial group of files. No automatic history database.
+For LLM generation `art.glb`, `art.glb.design.json` and `art.glb.report.json` are produced. Report includes the original prompt, model, response mode, attempt count, generation/validation/export time and file metadata, not the API key, URL or raw model reasoning. Prompts and generated designs can contain private data; only share them deliberately. All three files are staged before publication; individual file creation/replacement is atomic, not a multi-file transaction. Existing outputs are protected by default. Set `GS_ART_OVERWRITE=1` in `.env` for repeated generation, or use `--force` for a single invocation. `--no-overwrite` overrides the setting. Input files, directories and symlinks remain protected. Use a new output name when revising a design stored in the corresponding output sidecar. A process crash or failed forced replacement can leave a partial group of files. No automatic history database.
 
 ## Python API
 
@@ -51,9 +51,11 @@ The planner advertises available font aliases and `text` geometry. See [text geo
 
 For models that struggle to emit a long valid design, choose the new planning mode:
 
-```sh
-export GS_ART_LLM_PLANNING_MODE=staged
-export GS_ART_LLM_TRACE=1   # optional stage/attempt/status on stderr
+Set these values in `.env` (or export them with `--no-env-file` on the CLI):
+
+```dotenv
+GS_ART_LLM_PLANNING_MODE=staged
+GS_ART_LLM_TRACE=1   # optional stage/attempt/status on stderr
 ```
 
 - `direct` (default): existing whole-design generation and repair.

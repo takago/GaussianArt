@@ -2,7 +2,6 @@
 from dataclasses import dataclass, field
 import json
 from http.client import HTTPException
-import os
 import ssl
 import sys
 from time import perf_counter
@@ -81,7 +80,10 @@ class LLMConfig:
 
     @classmethod
     def from_env(cls, env=None):
-        e=os.environ if env is None else env
+        if env is None:
+            from .settings import read_settings
+            env=read_settings()
+        e=env
         try:
             allow=e.get('GS_ART_LLM_ALLOW_HTTP','0')
             trace=e.get('GS_ART_LLM_TRACE','0')

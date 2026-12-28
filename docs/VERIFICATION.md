@@ -95,3 +95,18 @@ For visual acceptance, in the Viewer checkout use `./run.sh /absolute/path/to/ou
 - Staged and SSE planner tests use simulated LLM responses, including loopback HTTP. Real provider interoperability, success-rate and latency improvements are not established by these tests.
 - All seven offline example GLBs compared with v0.1.0: JSON excluding asset.generator and binary chunks are identical.
 - Native SPZ, Docker runtime, real LLM SSE and end-to-end catalogue integration remain local acceptance tests. No remote publication performed here.
+
+## v0.1.2-dev1 — automatic dotenv settings
+
+- Python test suite: 147 passed, 1 skipped (native SPZ). Eight new tests cover fresh reads, file precedence, explicit environment, alternate files, scoped lookup, no shell execution/interpolation, CLI/service behavior and real loopback mock HTTP with changed model IDs. No real provider or Docker runtime tested.
+
+## v0.1.2-dev2 — configurable CLI overwrite
+
+Focused tests cover repeat generation, configuration reload and explicit CLI precedence, alternate environment files, input/symlink/directory protection, replacement of all three LLM outputs, and preservation of existing output when the mocked LLM fails before publication. No real LLM or Docker runtime testing was performed. Publication is atomic per file, not a multi-file transaction.
+
+
+## v0.1.2 — release preparation
+
+- Python 3.13.5, Linux: 151 passed, 1 skipped (native SPZ unavailable), 35.41 seconds. CLI reports 0.1.2.
+- All seven offline examples were compared against v0.1.1: parsed GLB JSON except `asset.generator` and all remaining binary chunks match.
+- Wheel build checked. Real LLM, Docker runtime, native SPZ and full catalogue integration were not retested. No remote publication performed here.

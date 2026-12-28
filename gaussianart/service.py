@@ -6,7 +6,6 @@ import hashlib
 import hmac
 import importlib.util
 import logging
-import os
 from pathlib import Path
 import tempfile
 import threading
@@ -16,6 +15,7 @@ import uuid
 from . import QUALITY, DesignError, write_spz
 from .export import glb_bytes
 from .planner import LLMConfig, OpenAIPlanner, PlannerError, plan_design
+from .settings import read_settings, add_env_options
 
 API = 'gaussiansplat.generator.v1'
 MODELS = {'gaussianart-static': 'spz', 'gaussianart-animated': 'glb'}
@@ -161,16 +161,17 @@ def model_info(model):
     return result
 
 
-def create_app(*, token=None, planner=None, ttl=3600, timeout=1800):
+def create_app(*, token=None, planner=None, ttl=3600, timeout=1800, settings=None):
     """Factory; planner injection is for tests. No network request at startup."""
     from fastapi import FastAPI, HTTPException, Request
     from fastapi.responses import JSONResponse, Response
     # Avoid default 422 echo of untrusted form fields; manually validate bounded requests.
-    token = os.environ.get('GS_GENERATOR_KEY','') if token is None else token
+    if settings is None and (token is None or planner is None): settings=read_settings()
+    token = settings.get('GS_GENERATOR_KEY','') if token is None else token
     if not 24 <= len(token) <= 512 or any(not 33<=ord(c)<=126 for c in token):
         raise ValueError('GS_GENERATOR_KEY must be 24..512 printable ASCII non-space characters')
     if not 1<=ttl<=86400 or not 1<=timeout<=7200: raise ValueError('invalid TTL or timeout')
-    planner = OpenAIPlanner(LLMConfig.from_env()) if planner is None else planner
+    planner = OpenAIPlanner(LLMConfig.from_env(settings)) if planner is None else planner
     models = ['gaussianart-animated']
     if importlib.util.find_spec('spz') is not None: models.insert(0,'gaussianart-static')
     queue=Queue(planner, models, ttl, timeout)
@@ -301,12 +302,13 @@ def create_app(*, token=None, planner=None, ttl=3600, timeout=1800):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
+    add_env_options(p)
     p.add_argument('--host',default='127.0.0.1'); p.add_argument('--port',type=int,default=8103)
     p.add_argument('--ttl',type=int,default=3600); p.add_argument('--timeout',type=int,default=1800)
     args=p.parse_args(argv)
     try:
         import uvicorn
-        app=create_app(ttl=args.ttl,timeout=args.timeout)
+        app=create_app(ttl=args.ttl,timeout=args.timeout,settings=read_settings(env_file=args.env_file,no_env_file=args.no_env_file))
     except ImportError: p.error("Install service dependencies: pip install -e '.[service]'")
     except (ValueError,PlannerError) as e: p.error(str(e))
     uvicorn.run(app,host=args.host,port=args.port,access_log=False,ws="none")

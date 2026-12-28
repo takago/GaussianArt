@@ -10,6 +10,8 @@ GaussianArt is an open-source **LLM-driven procedural 3D Gaussian Splatting engi
 
 Instead of reconstructing a scene from images or optimizing a neural 3D representation, GaussianArt lets an LLM design an artwork as structured JSON and compiles that design into Gaussian geometry and animation on the CPU. No diffusion model, training or 3D optimization is required. An external LLM is optional for manual design and may have its own compute requirements.
 
+**New in v0.1.2:** automatic `.env` loading and optional output replacement with `GS_ART_OVERWRITE=1`. No shell sourcing is needed for CLI generation.
+
 ## What can you create?
 
 | Example | Artwork | Design |
@@ -112,11 +114,9 @@ GS_ART_LLM_RESPONSE_MODE=json_object
 GS_ART_LLM_REASONING_EFFORT=auto
 ```
 
-```bash
-set -a; source .env; set +a
-```
+Each CLI invocation reads `.env` from the current directory. File values override inherited environment variables for defined project keys. Use `--env-file PATH` to select another file or `--no-env-file` to use only the environment.
 
-The base URL includes the API prefix (usually `/v1`), not `/chat/completions`. For providers without JSON mode, set `GS_ART_LLM_RESPONSE_MODE=prompt` and export again. The optional `json_schema` mode is provider-dependent. `auto` omits the reasoning effort parameter. Never commit keys. See [LLM configuration](docs/LLM.md) for TLS, timeout and provider options.
+The base URL includes the API prefix (usually `/v1`), not `/chat/completions`. For providers without JSON mode, set `GS_ART_LLM_RESPONSE_MODE=prompt`. The optional `json_schema` mode is provider-dependent. `auto` omits the reasoning effort parameter. Never commit keys. See [LLM configuration](docs/LLM.md) for TLS, timeout and provider options.
 
 ### 2. Generate an animated sculpture
 
@@ -144,18 +144,20 @@ Alternatively edit the design JSON yourself and regenerate without an LLM:
 gaussianart generate --design output/stars.glb.design.json --output output/stars-offline.glb
 ```
 
-Use new filenames or explicitly pass `--force` to overwrite. Review prompts and sidecars before sharing them.
+By default existing outputs are protected. Set `GS_ART_OVERWRITE=1` in `.env` for repeated generation to the same filename (including design and report sidecars), or pass `--force` once. Use `--no-overwrite` to protect existing files even when overwrite is enabled. Review prompts and sidecars before sharing them.
 
 ## Reliable planning and streaming (v0.1.1)
 
 For local models that struggle with large JSON responses, try staged planning with SSE:
 
-```bash
-export GS_ART_LLM_PLANNING_MODE=staged
-export GS_ART_LLM_STREAM=1
-export GS_ART_LLM_TRACE=1
+Set these values in `.env`:
+
+```dotenv
+GS_ART_LLM_PLANNING_MODE=staged
+GS_ART_LLM_STREAM=1
+GS_ART_LLM_TRACE=1
 # If JSON mode is unsupported:
-export GS_ART_LLM_RESPONSE_MODE=prompt
+GS_ART_LLM_RESPONSE_MODE=prompt
 ```
 
 - `direct` (default): generate and validate the entire design.
@@ -238,9 +240,10 @@ python -m pip install -e '.[service]'
 # Configure the LLM in .env as described above.
 # If GS_GENERATOR_KEY is empty, generate a separate strong key once:
 printf '\nGS_GENERATOR_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
-set -a; source .env; set +a
 gaussianart-serve --host 127.0.0.1 --port 8103
 ```
+
+The service reads settings at startup; restart after editing. The curl example below still requires shell variables.
 
 From another terminal, in the same checkout with the virtual environment active:
 

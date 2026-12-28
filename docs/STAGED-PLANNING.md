@@ -4,13 +4,17 @@ Goal: reduce the size and complexity of each LLM output, and avoid regenerating 
 
 ## Try it (Japanese example)
 
-Use the existing v0.1.0 LLM configuration. After exporting `.env`:
+Use the existing LLM configuration.
+
+Set these values in `.env` (or export them with `--no-env-file` on the CLI):
+
+```dotenv
+GS_ART_LLM_PLANNING_MODE=staged
+GS_ART_LLM_RESPONSE_MODE=prompt
+GS_ART_LLM_TRACE=1
+```
 
 ```sh
-export GS_ART_LLM_PLANNING_MODE=staged
-export GS_ART_LLM_RESPONSE_MODE=prompt
-export GS_ART_LLM_TRACE=1
-
 gaussianart generate --prompt '「鷹合研究室」の金色の立体文字を中心に青白い幾何学模様が回転する作品' --quality high --motion animated --output output/staged-logo.glb
 ```
 
