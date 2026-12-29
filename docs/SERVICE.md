@@ -30,7 +30,7 @@ gaussianart-serve --host 127.0.0.1 --port 8103
 
 ## Docker（未ビルド・未稼働のレシピ）
 
-同じ`.env`を用います．Dockerコンテナから到達できるLLM URLに設定してください．コンテナ内のlocalhostはホストではありません．ComposeはLinuxホストのシステムCAバンドルを既定で読み取り専用マウントし，コンテナ内の`SSL_CERT_FILE`から参照します．Debian/Ubuntu/Mintの既定パスは`/etc/ssl/certs/ca-certificates.crt`です．学内CA等はホストで信頼済みとして登録してください．別のホストパスの場合は`.env`の`GS_ART_HOST_CA_FILE`を指定します（例：`/etc/pki/tls/certs/ca-bundle.crt`）．ファイルはコンテナの非rootユーザが読める必要があります．存在しないパスはディレクトリとして作成せず起動エラーになります．`GS_ART_LLM_CA_FILE`が未設定または空欄ならシステムCAを使用し，明示指定すると従来通りコンテナ内の独自CAファイルを優先します．独自CAは別途読み取り専用でマウントしてください．証明書検証とホスト名検証は有効です．HTTPの使用は閉域開発環境に限り明示設定してください．
+同じ`.env`を用います．Dockerコンテナから到達できるLLM URLに設定してください．コンテナ内のlocalhostはホストではありません．ComposeはLinuxホストのシステムCAバンドルを既定で読み取り専用マウントし，コンテナ内の`SSL_CERT_FILE`から参照します．Debian/Ubuntu/Mintの既定パスは`/etc/ssl/certs/ca-certificates.crt`です．学内CA等はホストで信頼済みとして登録してください．別のホストパスの場合は`.env`の`GS_ART_HOST_CA_FILE`を指定します（例：`/etc/pki/tls/certs/ca-bundle.crt`）．ファイルはコンテナの非rootユーザが読める必要があります．存在しないパスはディレクトリとして作成せず起動エラーになります．`GS_ART_LLM_CA_FILE`が未設定または空欄ならシステムCAを使用し，明示指定すると従来通りコンテナ内の独自CAファイルを優先します．独自CAは別途読み取り専用でマウントしてください．証明書検証とホスト名検証は既定で有効です．閉域の開発環境に限り `.env` に `GS_ART_LLM_VERIFY_TLS=0` を明示すると，外部LLMへの接続だけで両方を無効化できます．CA指定は無効化中は使用されません．中間者攻撃を防げないため，信頼済みCAを優先してください．変更後はコンテナを再作成します．HTTPの使用は閉域開発環境に限り明示設定してください．
 
 ```sh
 docker compose config --quiet

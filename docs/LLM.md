@@ -16,12 +16,17 @@ Copy `.env.example` to `.env`, restrict permissions (`chmod 600 .env`), edit mod
 | GS_ART_LLM_TIMEOUT | 180 seconds, 1–900, socket timeout per request (not a wall-clock job deadline) |
 | GS_ART_LLM_ATTEMPTS | 3, 1–4 total requests for design validation failures |
 | GS_ART_LLM_ALLOW_HTTP | 0, 1 explicitly allows remote plain HTTP |
+| GS_ART_LLM_VERIFY_TLS | `1` (default); `0` disables certificate and hostname verification for this LLM connection only |
 | GS_ART_LLM_CA_FILE | unset/empty: system trust; optional explicit custom TLS CA file |
 | GS_ART_HOST_CA_FILE | Compose only: host CA bundle path, defaults to `/etc/ssl/certs/ca-certificates.crt` |
 | GS_ART_LLM_MAX_TOKENS | unset, optionally 256–65536 |
 | GS_ART_LLM_TOKEN_FIELD | `max_tokens` or `max_completion_tokens` |
 
 `json_object` requests JSON mode; `prompt` omits response_format for gateways without structured output support. `json_schema` sends the existing draft-2020-12 schema with `strict:false` because its optional fields and oneOf are not the strict OpenAI subset; compatibility depends on provider. No automatic mode fallback. All modes validate locally, and no mode guarantees artistic quality. `reasoning_effort=auto` omits the field; other choices are forwarded only when explicitly set. Token-limit fields are omitted by default. HTTP/transport errors, refusals, truncated results and invalid response envelopes fail immediately; only rejected design content gets a bounded repair request, using original artistic request plus validation feedback. The response must contain a single JSON object, not Markdown fences or prose. Response envelope limited to 1 MiB, design 256 KiB, prompt 16 KiB. Invalid designs are never executed or silently reduced.
+
+## Development-only TLS opt-out
+
+Prefer installing the provider CA or setting `GS_ART_LLM_CA_FILE`. For an isolated development network, explicitly set `GS_ART_LLM_VERIFY_TLS=0` in `.env` (or pass `verify_tls=False` to `LLMConfig`). This disables certificate **and hostname** verification only for the planner's HTTPS connection. TLS encryption remains, but the peer is unauthenticated; an attacker can intercept the API key or prompts. CA settings are unused while verification is disabled. There is no automatic insecure fallback. HTTP permission remains separate. The Generation Service reads the setting at startup; recreate the container after changes. Restore `1` when the CA is trusted.
 
 ## Commands
 

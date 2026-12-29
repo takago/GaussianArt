@@ -1,3 +1,10 @@
+# GaussianArt v0.1.6
+
+- Add `GS_ART_LLM_VERIFY_TLS=0` for explicit, development-only opt-out of certificate and hostname verification in the external LLM client. The default remains secure (`1`); no automatic fallback or process-wide TLS change.
+- Applies to the CLI and Generation Service, including streamed responses. Keep existing settings, and recreate the service after configuration changes. Prefer system/custom CA trust; CA paths are unused during opt-out.
+- No Generation API, geometry, or sample data changes. Shipped sample files retain v0.1.5 provenance and checksums.
+- GaussianSplat-Hub integration must be upgraded separately to synchronize the option.
+
 # GaussianArt v0.1.5
 
 - Docker Compose uses the Linux host system CA bundle through a read-only bind mount and `SSL_CERT_FILE`. TLS certificate and hostname verification remain enabled.

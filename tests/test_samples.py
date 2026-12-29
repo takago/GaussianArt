@@ -3,7 +3,7 @@ import json
 import struct
 from pathlib import Path
 
-from gaussianart import __version__, QUALITY
+from gaussianart import QUALITY
 from gaussianart.circle import STYLES
 from gaussianart.schema import validate_design
 
@@ -11,7 +11,8 @@ from gaussianart.schema import validate_design
 def test_shipped_samples():
     root = Path(__file__).resolve().parents[1] / 'samples'
     manifest = json.loads((root/'manifest.json').read_text())
-    assert manifest['generator'] == __version__
+    # The shipped assets are intentionally unchanged by the TLS-only release.
+    assert manifest['generator'] == '0.1.5'
     assert manifest['quality'] == 'standard'
     assert {item['id'] for item in manifest['items']} == set(STYLES) | {'lab-logo'}
     assert len(manifest['items']) == 7
@@ -32,7 +33,7 @@ def test_shipped_samples():
         magic, version, length, json_len, chunk_type = struct.unpack_from('<4sIIII', data)
         assert (magic,version,length,chunk_type) == (b'glTF',2,len(data),0x4e4f534a)
         gltf = json.loads(data[20:20+json_len])
-        assert gltf['asset']['generator'] == 'GaussianArt '+__version__
+        assert gltf['asset']['generator'] == 'GaussianArt '+manifest['generator']
         assert 'KHR_gaussian_splatting' in gltf['extensionsUsed'] and gltf['animations']
         count = sum(gltf['accessors'][p['attributes']['POSITION']]['count'] for m in gltf['meshes'] for p in m['primitives'])
         assert 0 < count == item['gaussian_count'] <= QUALITY['standard']

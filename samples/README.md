@@ -15,6 +15,8 @@ Seven original procedural examples, generated offline by GaussianArt. No LLM was
 
 Open the GLB in a viewer supporting `KHR_gaussian_splatting` and node animation. See [GaussianSplat-DotNet](https://github.com/takago/GaussianSplat-DotNet). Fonts are not embedded or required for viewing. Samples are included in the source checkout/archive, not the Python wheel or service container. No catalogue is provided by GaussianArt. The sample content is distributed under the repository MIT license; font files are not included.
 
+The shipped sample files retain their original v0.1.5 generator metadata and bytes; this TLS-only release does not regenerate them. 同梱サンプルはv0.1.5で生成したものをそのまま使用します．
+
 [manifest.json](manifest.json) records parameters, actual counts, file sizes and SHA-256 digests of the distributed files. This is a local sample inventory, not the GaussianSplat-Server signed manifest protocol.
 
 ## Regenerate / 再生成

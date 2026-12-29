@@ -89,3 +89,58 @@ def test_system_ca_and_hostname_verification(local_certificate, tmp_path, monkey
             complete(ca_file=str(tmp_path / 'missing-ca.pem'))
         monkeypatch.setenv('SSL_CERT_FILE', str(tmp_path / 'missing-ca.pem'))
         assert complete(ca_file=str(cert)) == '{}'
+
+
+@pytest.mark.parametrize('stream', [True, False])
+def test_explicit_tls_opt_out_is_local(local_certificate, tmp_path, monkeypatch, stream):
+    cert, key = local_certificate
+    empty = tmp_path / 'empty-ca-dir'
+    empty.mkdir()
+    monkeypatch.setenv('SSL_CERT_DIR', str(empty))
+    monkeypatch.setenv('SSL_CERT_FILE', str(tmp_path / 'missing-ca.pem'))
+    with local_gateway(cert, key) as port:
+        env = {'GS_ART_LLM_BASE_URL': f'https://127.0.0.1:{port}/v1',
+               'GS_ART_LLM_MODEL': 'test', 'GS_ART_LLM_STREAM': str(int(stream)),
+               'GS_ART_LLM_TIMEOUT': '5'}
+        messages = [{'role': 'user', 'content': 'test'}]
+        default = LLMConfig.from_env(env)
+        assert default.verify_tls is True
+        with pytest.raises(PlannerError, match='transport failed'):
+            OpenAIPlanner(default).complete(messages)
+        env['GS_ART_LLM_VERIFY_TLS'] = '0'
+        env['GS_ART_LLM_CA_FILE'] = str(tmp_path / 'unused-ca.pem')
+        config = LLMConfig.from_env(env)
+        assert config.verify_tls is False
+        with pytest.warns(RuntimeWarning, match='verification disabled'):
+            planner = OpenAIPlanner(config)
+        assert planner.complete(messages) == '{}'
+        # A separate planner still verifies certificates and hostnames.
+        with pytest.raises(PlannerError, match='transport failed'):
+            OpenAIPlanner(default).complete(messages)
+        env.pop('GS_ART_LLM_CA_FILE')
+        env['GS_ART_LLM_VERIFY_TLS'] = '1'
+        assert LLMConfig.from_env(env).verify_tls is True
+        with pytest.raises(PlannerError, match='transport failed'):
+            OpenAIPlanner(LLMConfig.from_env(env)).complete(messages)
+
+
+@pytest.mark.parametrize('value', ['false', 'yes', '', '2'])
+def test_tls_verification_rejects_invalid_env(value):
+    with pytest.raises(PlannerError, match='boolean'):
+        LLMConfig.from_env({'GS_ART_LLM_BASE_URL': 'https://localhost/v1',
+                            'GS_ART_LLM_MODEL': 'test',
+                            'GS_ART_LLM_VERIFY_TLS': value})
+
+
+def test_tls_verification_requires_boolean_in_python():
+    with pytest.raises(PlannerError, match='TLS verification'):
+        LLMConfig('https://localhost/v1', 'test', verify_tls='0')
+
+
+def test_tls_verification_reads_scoped_dotenv(tmp_path, monkeypatch):
+    from gaussianart.settings import read_settings
+    monkeypatch.setenv('GS_ART_LLM_VERIFY_TLS', '1')
+    path = tmp_path / '.env'
+    path.write_text('GS_ART_LLM_VERIFY_TLS=0\n')
+    assert read_settings(env_file=path)['GS_ART_LLM_VERIFY_TLS'] == '0'
+    assert read_settings(no_env_file=True)['GS_ART_LLM_VERIFY_TLS'] == '1'

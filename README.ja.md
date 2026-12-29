@@ -10,7 +10,7 @@ GaussianArtは，自然言語から動く立体芸術作品，発光文字，魔
 
 画像から3D形状を復元したり，ニューラル表現を最適化したりするのではなく，LLMが作品を構造化JSONとして設計し，GaussianArtがCPU上でその設計をGaussian形状とアニメーションに変換します．拡散モデル，学習，3D最適化は不要です．手動設計ではLLMも不要です（外部LLMの推論に必要な計算資源は別です）．
 
-**Docker（v0.1.5）：** Composeは既定でLinuxホストのCA証明書バンドルを参照します．TLS・ホスト名検証は有効のままです．[サービス設定](docs/SERVICE.md)を参照してください．
+**Docker：** Composeは既定でLinuxホストのCA証明書バンドルを参照し，TLS・ホスト名検証を有効にします．閉域の開発環境に限り `GS_ART_LLM_VERIFY_TLS=0` でLLM接続の両検証を明示的に無効化できます．[サービス設定](docs/SERVICE.md)を参照してください．
 
 **Generation API（v0.1.4）：** サーバ発行のジョブIDと任意の`Idempotency-Key`に変更しました．`/v1`のパスとプロトコル識別子は維持しますが，v0.1.3以前の要求形式とは非互換です．クライアントの更新が必要です．
 
@@ -270,7 +270,7 @@ curl -fsS "$BASE/v1/jobs/$JOB/result" -H "Authorization: Bearer $GS_GENERATOR_KE
 
 ### Docker
 
-CPU用DockerfileとCompose構成を同梱しています．同じ`.env`を利用し，LLM接続先にはコンテナ内から到達できるアドレスを指定します．ComposeはLinuxホストのシステムCAバンドル（Debian/Ubuntu/Mintでは`/etc/ssl/certs/ca-certificates.crt`）を既定で読み取り専用マウントし，`SSL_CERT_FILE`で参照します．追加設定は不要です．`GS_ART_LLM_CA_FILE`は未設定または空欄にしてください（明示設定した独自CAは優先されます）．ホストのCAバンドルが別パスの場合のみ`GS_ART_HOST_CA_FILE`を指定します．証明書とホスト名の検証は維持します．CA更新や設定変更後は`docker compose up -d --force-recreate`でコンテナを再作成してください（保持中のジョブは失われます）．
+CPU用DockerfileとCompose構成を同梱しています．同じ`.env`を利用し，LLM接続先にはコンテナ内から到達できるアドレスを指定します．ComposeはLinuxホストのシステムCAバンドル（Debian/Ubuntu/Mintでは`/etc/ssl/certs/ca-certificates.crt`）を既定で読み取り専用マウントし，`SSL_CERT_FILE`で参照します．追加設定は不要です．`GS_ART_LLM_CA_FILE`は未設定または空欄にしてください（明示設定した独自CAは優先されます）．ホストのCAバンドルが別パスの場合のみ`GS_ART_HOST_CA_FILE`を指定します．証明書とホスト名の検証は既定で有効です．開発用の無効化よりも信頼済みCAの登録を優先してください．CA更新や設定変更後は`docker compose up -d --force-recreate`でコンテナを再作成してください（保持中のジョブは失われます）．
 
 ```bash
 docker compose config --quiet

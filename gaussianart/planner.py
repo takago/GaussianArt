@@ -44,6 +44,7 @@ class LLMConfig:
     trace: bool = False
     stream: bool = True
     stream_usage: bool = False
+    verify_tls: bool = True
 
     def __post_init__(self):
         try:
@@ -69,6 +70,8 @@ class LLMConfig:
             raise PlannerError('max_tokens must be 256..65536')
         if any(type(v) is not bool for v in (self.trace,self.stream,self.stream_usage)):
             raise PlannerError('invalid trace or stream configuration')
+        if type(self.verify_tls) is not bool:
+            raise PlannerError('invalid TLS verification configuration')
         # Compatibility only: no alternative planning path remains.
         if self.planning_mode in ('staged', 'auto'):
             warnings.warn('GaussianArt: staged/auto planning was removed; using direct. '
@@ -93,6 +96,8 @@ class LLMConfig:
         try:
             allow=e.get('GS_ART_LLM_ALLOW_HTTP','0')
             trace=e.get('GS_ART_LLM_TRACE','0')
+            verify_tls=e.get('GS_ART_LLM_VERIFY_TLS','1')
+            if verify_tls not in ('0','1'): raise ValueError()
             stream=e.get('GS_ART_LLM_STREAM','1').lower()
             stream_usage=e.get('GS_ART_LLM_STREAM_USAGE','0').lower()
             if allow not in ('0','1') or trace not in ('0','1') or any(v not in ('0','1','true','false') for v in (stream,stream_usage)): raise ValueError()
@@ -103,7 +108,8 @@ class LLMConfig:
                 max_tokens=int(e['GS_ART_LLM_MAX_TOKENS']) if e.get('GS_ART_LLM_MAX_TOKENS') else None,
                 token_field=e.get('GS_ART_LLM_TOKEN_FIELD','max_tokens'),
                 planning_mode=e.get('GS_ART_LLM_PLANNING_MODE','direct'),trace=trace=='1',
-                stream=stream in ('1','true'),stream_usage=stream_usage in ('1','true'))
+                stream=stream in ('1','true'),stream_usage=stream_usage in ('1','true'),
+                verify_tls=verify_tls=='1')
         except ValueError:
             raise PlannerError('invalid numeric or boolean LLM configuration') from None
 
@@ -115,7 +121,16 @@ class OpenAIPlanner:
         self.config=config
         self.last_metrics={}
         try:
-            context=ssl.create_default_context(cafile=config.ca_file)
+            if config.verify_tls:
+                context=ssl.create_default_context(cafile=config.ca_file)
+            else:
+                # Local context only; never modify Python's global HTTPS defaults.
+                context=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                context.check_hostname=False
+                context.verify_mode=ssl.CERT_NONE
+                if urlsplit(config.base_url).scheme=='https':
+                    warnings.warn('GaussianArt: LLM TLS certificate and hostname verification disabled; '
+                                  'use only for isolated development.', RuntimeWarning, stacklevel=2)
         except (OSError, ssl.SSLError):
             raise PlannerError('cannot load LLM TLS trust configuration') from None
         self._opener=build_opener(ProxyHandler({}),_NoRedirect(),HTTPSHandler(context=context))
